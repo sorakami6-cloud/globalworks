@@ -432,7 +432,7 @@ PAGES.home = {
     /* お知らせ */
     const ol = oList();
     const hasNew = ol.some(isNewO);
-    $("hNews").innerHTML = `<div class="news-h">${icon("mega")}<div class="nh-t"><span class="eyebrow">Information</span><h2>会社からのお知らせ</h2></div>${hasNew ? '<span class="newb">NEW</span>' : ""}</div>` +
+    $("hNews").innerHTML = `<div class="news-h">${icon("mega")}<div class="nh-t"><span class="eyebrow" aria-hidden="true">Information</span><h2>会社からのお知らせ</h2></div>${hasNew ? '<span class="newb">NEW</span>' : ""}</div>` +
       (ol.length ? `<ul class="news-list">${ol.slice(0, 2).map(o => `<li><button data-act="odetail" data-id="${esc(o.id)}">${o.important ? '<span class="imp">重要</span>' : ""}<span class="t">${esc(o.title)}</span>${isNewO(o) ? '<i class="dot"></i>' : ""}</button></li>`).join("")}</ul>`
         : `<div class="news-empty">${S.oshiraseLoaded ? "いまはお知らせはありません" : "読みこみ中…"}</div>`) +
       `<button class="more" data-act="go" data-page="oshirase">すべてのお知らせを見る ${icon("chev")}</button>`;
@@ -453,7 +453,7 @@ PAGES.home = {
       slotTile(SLOT2, "slot2")
     ];
     const TILE_EN = { clip: "Daily Report", truck: "Vehicles", helmet: "Projects", chat: "Messages", cal: "Schedule" };
-    $("hTiles").innerHTML = tiles.filter(x => !x.slot).map(x => `<button class="tile lux" data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}${x.page ? ` data-page="${x.page}"` : ""}><span class="tl-top"><span class="tic">${icon(x.ic)}</span>${x.badge ? `<span class="badge">${x.badge > 99 ? "99+" : x.badge}</span>` : icon("arr", "tl-arr")}</span><span class="tl-bot"><span class="eyebrow">${TILE_EN[x.ic] || ""}</span><b>${x.t}</b><small class="${x.cls || ""}">${esc(x.s)}</small></span></button>`).join("");
+    $("hTiles").innerHTML = tiles.filter(x => !x.slot).map(x => `<button class="tile lux" data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}${x.page ? ` data-page="${x.page}"` : ""}><span class="tl-top"><span class="tic">${icon(x.ic)}</span>${x.badge ? `<span class="badge">${x.badge > 99 ? "99+" : x.badge}</span>` : icon("arr", "tl-arr")}</span><span class="tl-bot"><span class="eyebrow" aria-hidden="true">${TILE_EN[x.ic] || ""}</span><b>${x.t}</b><small class="${x.cls || ""}">${esc(x.s)}</small></span></button>`).join("");
 
   }
 };
