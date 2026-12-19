@@ -1,0 +1,34 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "firestore": {
+    "rules": "sharyo/firestore.rules"
+  },
+  "storage": {
+    "rules": "sharyo/storage.rules"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "yapp",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.test.js"
+      ]
+    },
+    {
+      "source": "sharyo/functions",
+      "codebase": "sharyo",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.log",
+        "*.test.js"
+      ]
+    }
+  ]
+}

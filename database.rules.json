@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+    "yapp": {
+      "msgs": {
+        "$room": {
+          "$msg": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['by']) && newData.child('by').isString() && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 1000)))"
+          }
+        }
+      },
+      "oshirase": {
+        "$id": {
+          ".validate": "!newData.exists() || (newData.child('title').isString() && newData.child('title').val().length <= 60)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161616">
+<title>GLOBAL WORKS</title>
+<meta name="description" content="GLOBAL WORKSの従業員アプリ。日報・車両予約・工事一覧・勤怠・社内連絡をひとつに。">
+<!-- リンクを LINE などで送ったときに出る絵と文字 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GLOBAL WORKS">
+<meta property="og:title" content="GLOBAL WORKS">
+<meta property="og:description" content="GLOBAL WORKSの従業員アプリ。日報・車両予約・工事一覧・勤怠・社内連絡をひとつに。">
+<meta property="og:url" content="https://sorakami6-cloud.github.io/globalworks/">
+<meta property="og:image" content="https://sorakami6-cloud.github.io/globalworks/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- 社用車アプリと同じく black（black-translucent は iOS で画面の下が描かれない不具合があるため） -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GLOBAL WORKS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 読みこみ中（すぐ出る） -->
+<div id="boot" class="boot">
+  <img class="boot-leaf" src="icons/logo-256.png?v=2" alt="" width="92" height="92">
+  <img class="boot-wordmark" src="icons/wordmark.png?v=1" alt="GLOBAL WORKS">
+  <div class="boot-msg" id="bootMsg">読みこみ中…</div>
+</div>
+
+<div id="demoBar" class="demobar" hidden>見本のデータで表示中（本番にはつながっていません）</div>
+
+<!-- 画面 -->
+<main id="view" class="view"></main>
+
+<!-- 下のボタン（ホーム・社内連絡・勤怠・工事） -->
+<nav id="nav" class="nav" hidden></nav>
+
+<!-- 今のアプリを、そのまま中に開く -->
+<div id="viewer" class="viewer" hidden>
+  <div class="vbar">
+    <button class="vback" data-act="back" aria-label="ホームに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>ホーム</button>
+    <div class="vtitle"><b id="vTitle"></b><span id="vSub"></span></div>
+    <button class="vreload" data-act="reloadViewer" aria-label="読みこみ直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 4.5v4h-4"/></svg></button>
+  </div>
+  <div class="vbody">
+    <iframe id="vFrame" title="アプリ" allow="camera; clipboard-write"></iframe>
+    <div id="vDemo" class="vdemo" hidden></div>
+    <div id="vLoading" class="vloading" hidden><span class="spin"></span>開いています…</div>
+  </div>
+</div>
+
+<!-- 下から出る小さな画面 -->
+<div id="sheet" class="sheet-wrap" hidden>
+  <div class="sheet-bg" data-act="back"></div>
+  <div class="sheet" id="sheetBody" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<noscript><p style="text-align:center;padding:40px">JavaScript を有効にしてください</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
