@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>日報｜GLOBAL WORKS</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/nippo-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/nippo-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/nippo-180.png">
+<link rel="manifest" href="manifest-nippo.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="日報">
+<meta name="theme-color" content="#1c4b34">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+  :root{
+    --green:#1c4b34; --green-d:#123424; --tint:#e6ede8;
+    --ink:#201e1d; --muted:#605d5d; --faint:#7d7979; --dim:#9b9797; --pale:#c8c5c5;
+    --line:rgba(32,30,29,.2); --line-s:rgba(32,30,29,.26); --line-w:rgba(32,30,29,.14);
+    --paper:#f3f2f2; --card:#faf9f7; --field:#eae9e9;
+    --mag:#d6006c; --mag-d:#8e0b4c; --mag-bg:#fbe6f0; --mag-l:#a8306f;
+    --amber:#a86a12; --amber-bg:#faf0dc;
+    --steel:#33526e; --steel-bg:#e8eff5;
+    /* 監督・指揮者モードの目印（オレンジ）。茶色の字と地の差は約9倍あり、小さい字でも読める */
+    --ks-bg:#ffe8cc; --ks-line:#d46a00; --ks-ink:#5c3200;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.6;}
+  button{font-family:inherit;}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 20px 40px;}
+
+  /* ---- 見出し ---- */
+  .brand{font-size:12px;letter-spacing:.14em;color:var(--muted);}
+  h1.big{margin:10px 0 4px;font-size:38px;font-weight:700;letter-spacing:-.01em;line-height:1.05;}
+  .sub{font-size:15px;color:var(--muted);}
+
+  /* ---- トップの大ボタン ---- */
+  .menu{display:flex;flex-direction:column;gap:14px;margin-top:36px;}
+  .mbtn{display:block;width:100%;text-align:left;padding:24px 22px;border-radius:2px;cursor:pointer;
+    font-size:25px;font-weight:600;line-height:1.2;}
+  .mbtn .s{font-size:14px;font-weight:400;margin-top:6px;line-height:1.4;}
+  .mbtn.p{background:var(--green);color:#f3f2f2;border:none;}
+  .mbtn.p .s{color:rgba(243,242,242,.75);}
+  .mbtn.o{background:transparent;color:var(--ink);border:1.5px solid var(--ink);}
+  .mbtn.o .s{color:var(--muted);}
+  .mbtn.g{background:transparent;color:var(--ink);border:1px solid var(--line-s);}
+  .mbtn.g .s{color:var(--muted);}
+  .lastsend{margin-top:30px;font-size:13px;color:var(--faint);line-height:1.7;}
+  .lastsend .no{font:600 14px/1.3 ui-monospace,monospace;letter-spacing:.05em;color:var(--green);}
+
+  /* ---- 画面ヘッダ ---- */
+  .bar-top{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line-w);
+    background:var(--paper);position:sticky;top:0;z-index:5;}
+  .bar-top .bk{background:transparent;border:none;font-size:16px;color:var(--muted);cursor:pointer;padding:4px 0;}
+  .bar-top .tt{font-size:17px;font-weight:600;}
+  .bar-top .rt{margin-left:auto;font-size:13px;color:var(--faint);}
+  .bar-top{flex-wrap:wrap;}
+
+  /* ---- 監督・指揮者モード（監督・指揮者の現場） ----
+     入口のボタン・上の帯・確認画面の囲みはオレンジ（うすいオレンジの地に茶色の字）。
+     ほかの部品（えらぶ画面・②の札など）は、職長のときと見分けやすいよう青のまま */
+  .ksbar{display:none;}
+  .bar-top .ksbar.on{display:flex;align-items:center;gap:10px;flex-basis:calc(100% + 40px);
+    margin:10px -20px -14px;padding:9px 20px;background:var(--ks-bg);color:var(--ks-ink);
+    border-top:2px solid var(--ks-line);border-bottom:2px solid var(--ks-line);font-size:15px;font-weight:700;}
+  .ksbar button{margin-left:auto;min-height:38px;padding:6px 12px;background:#fff7ee;color:var(--ks-ink);
+    border:1.5px solid var(--ks-line);border-radius:2px;font-size:14px;font-weight:600;cursor:pointer;}
+  .btn.ks{background:var(--steel);text-align:left;padding:16px 18px;line-height:1.35;}
+  .btn.ks .s{display:block;font-size:13px;font-weight:400;margin-top:5px;color:rgba(243,242,242,.82);}
+  /* 職長の画面の下の入口ボタン */
+  .btn.ksgo{background:var(--ks-bg);color:var(--ks-ink);border:3px solid var(--ks-line);
+    text-align:left;padding:15px 17px;line-height:1.35;font-weight:700;}
+  .btn.ksgo .s{display:block;font-size:13.5px;font-weight:400;margin-top:5px;color:var(--ks-ink);}
+  .card.ksc.on{background:var(--steel-bg);border-color:var(--steel);}
+  .card .big .sub2{display:block;margin-top:4px;font-size:18px;font-weight:400;}
+  .nchip:disabled{opacity:.3;cursor:default;}
+  /* 監督の下の「監督なし（指揮者だけ）」。横いっぱい・点線。押すと名前と同じ緑になる */
+  .nchip.kannone{width:100%;margin-top:8px;font-size:17px;border-style:dashed;}
+  .nchip.kannone.on{border-style:solid;}
+  .ksnote{background:var(--ks-bg);border:1.5px solid var(--ks-line);border-left-width:5px;border-radius:2px;
+    padding:12px 14px;margin:0 0 18px;font-size:15.5px;font-weight:700;color:var(--ks-ink);line-height:1.6;}
+  .ksnow{color:var(--steel);font-weight:600;}
+
+  /* ---- 部品 ---- */
+  .step{font-size:13px;color:var(--muted);letter-spacing:.02em;margin-bottom:8px;}
+  .step em{font-style:normal;color:var(--faint);}
+  .sec{margin-bottom:26px;}
+  .note{font-size:13px;color:var(--faint);margin-top:9px;line-height:1.6;}
+  .card{width:100%;text-align:left;padding:17px 18px;background:transparent;
+    border:1px dashed rgba(32,30,29,.34);border-radius:2px;cursor:pointer;}
+  .card.on{background:var(--tint);border:1.5px solid var(--green);}
+  .card .big{font-size:23px;font-weight:600;}
+  .card .big.off{color:var(--faint);font-weight:400;}
+  .card .no{font:600 19px/1.2 ui-monospace,monospace;letter-spacing:.06em;color:var(--green);}
+  .card .no.none{color:var(--faint);}
+  .card .nm{margin-top:4px;font-size:18px;}
+  .card .hint{margin-top:4px;font-size:13px;color:var(--faint);}
+  .card .rt{float:right;font-size:14px;color:var(--muted);text-decoration:underline;}
+  /* 今日ではない日をえらんでいるとき（黄色） */
+  .dwarn{margin-top:8px;padding:8px 12px;background:#fff3c4;border:1.5px solid #c99a00;border-radius:2px;
+    color:#5c4300;font-size:15px;font-weight:700;}
+  .dwarn:empty{display:none;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{padding:13px 18px;min-height:56px;background:transparent;color:var(--ink);
+    border:1px solid var(--line-s);border-radius:2px;font-size:17px;white-space:nowrap;cursor:pointer;}
+  .chip.on{background:var(--green);color:#f3f2f2;border-color:var(--green);font-weight:600;}
+  .chip.sm{min-height:44px;padding:10px 14px;font-size:15px;}
+  /* 引く時間（遅刻・早退）は色を変えて、足す時間と間違えないようにする */
+  .chip.mn{border-color:rgba(214,0,108,.45);color:var(--mag-d);}
+  .chip.mn.on{background:var(--mag);border-color:var(--mag);color:#f3f2f2;}
+  .kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .kgrid .chip{justify-content:center;text-align:center;padding:16px 4px;font-size:17px;}
+
+  .ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  /* ---- メンバーの3グループ ---- */
+  .mgtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+  .mgtab{min-height:58px;padding:9px 6px;background:transparent;color:var(--ink);
+    border:1px solid var(--line-s);border-radius:2px;cursor:pointer;line-height:1.25;}
+  .mgtab .g{font-size:15px;font-weight:600;}
+  .mgtab .c{display:block;margin-top:3px;font-size:12.5px;color:var(--faint);}
+  .mgtab .c.has{color:var(--green);font-weight:600;}
+  .mgtab.open{background:var(--tint);border:1.5px solid var(--green);}
+  .mgtab.open .g{color:var(--green);}
+  .mgsec{margin-bottom:12px;}
+  .mgsec .lbl2{font-size:12.5px;color:var(--muted);margin:2px 0 6px;}
+  .mgpick{font-size:13.5px;color:var(--green);padding:8px 0 2px;line-height:1.6;}
+  .nchip{height:62px;padding:0 6px;background:transparent;color:var(--ink);border:1px solid var(--line-s);
+    border-radius:2px;font-size:19px;white-space:nowrap;overflow:hidden;cursor:pointer;}
+  .nchip.on{background:var(--green);color:#f3f2f2;border-color:var(--green);font-weight:600;}
+  .nchip.rest{border:1px dashed rgba(32,30,29,.2);color:var(--dim);font-size:17px;}
+
+  .row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:64px;padding:14px 18px;background:transparent;border:1px solid var(--line);
+    border-radius:2px;cursor:pointer;text-align:left;margin-bottom:8px;font-size:17px;}
+  .row.on{background:var(--tint);border-color:var(--green);}
+  .row .v{font-size:23px;font-weight:600;}
+  .row .v.z{color:var(--dim);font-weight:400;}
+
+  .prow{width:100%;padding:16px 18px;background:transparent;border:1px solid var(--line);
+    border-radius:2px;cursor:pointer;text-align:left;margin-bottom:8px;}
+  .prow.ed{background:var(--tint);border-color:var(--green);border-left:4px solid var(--green);}
+  .prow .t1{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .prow .nm{font-size:19px;font-weight:600;}
+  .prow .nm em{font-style:normal;font-size:13px;color:var(--green);margin-left:8px;}
+  .prow .tt{font-size:22px;font-weight:600;}
+  .prow .dt{margin-top:5px;font-size:13.5px;color:var(--faint);}
+  .prow .tap{margin-top:5px;font-size:12.5px;color:var(--faint);}
+  /* 内訳は小さい灰色をやめて、合計と同じくらいの大きさで横並びに */
+  .brk{margin-top:6px;font-size:15.5px;line-height:1.8;color:var(--ink);}
+  .brk .mn{color:var(--mag-d);font-weight:600;}
+  .brk .sep{color:var(--faint);margin:0 5px;}
+  .brk .z{color:var(--faint);}
+
+  .btn{width:100%;min-height:60px;padding:16px;background:var(--green);color:#f3f2f2;
+    border:none;border-radius:2px;font-size:19px;font-weight:600;cursor:pointer;}
+  .btn:disabled{background:rgba(32,30,29,.18);cursor:default;}
+  .btn.o{background:transparent;color:var(--ink);border:1px solid var(--line-s);font-weight:400;}
+  .btn.d{background:transparent;color:var(--muted);border:1px dashed rgba(32,30,29,.34);
+    font-weight:400;font-size:17px;min-height:56px;text-align:left;}
+  .btn.sm{min-height:52px;font-size:17px;}
+
+  input[type=text],input[type=password],input[type=search]{width:100%;min-height:56px;padding:14px 16px;
+    background:var(--field);border:1px solid var(--line);border-radius:2px;font-size:18px;
+    color:var(--ink);outline:none;font-family:inherit;}
+  input:focus{border:1.5px solid var(--green);}
+
+  /* ---- シート ---- */
+  .bd{position:fixed;inset:0;background:rgba(32,30,29,.34);opacity:0;pointer-events:none;
+    transition:opacity .26s ease;z-index:40;}
+  .bd.on{opacity:1;pointer-events:auto;}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:88vh;
+    overflow-y:auto;background:var(--paper);border-top:1px solid var(--line);
+    box-shadow:0 -12px 32px rgba(45,43,43,.18);padding:20px 22px 26px;
+    transform:translateY(110%);transition:transform .26s cubic-bezier(.22,.61,.36,1);z-index:41;}
+  .sheet.on{transform:translateY(0);}
+  .sheet h2{font-size:19px;margin-bottom:14px;}
+  .sheet .lbl{font-size:13px;color:var(--muted);font-weight:600;margin:16px 0 8px;}
+
+  /* ---- カレンダー ---- */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .cal .wd{text-align:center;font-size:13px;padding-bottom:6px;color:var(--faint);}
+  .cal .wd.sun{color:var(--mag);} .cal .wd.sat{color:var(--green);}
+  .cal button{height:56px;background:transparent;border:1px solid var(--line-w);border-radius:2px;
+    font-size:20px;cursor:pointer;color:var(--ink);}
+  .cal button.sun{color:var(--mag);}
+  .cal button.sent{border-bottom:3px solid var(--green);}
+  .cal button.on{background:var(--green);color:#f3f2f2;border-color:var(--green);font-weight:600;}
+  .cal button.na{border:none;background:transparent;cursor:default;}
+  .cal button:disabled{color:var(--pale);cursor:default;}
+  .calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .calhd button{background:transparent;border:none;font-size:16px;color:var(--muted);cursor:pointer;padding:8px;}
+  .calhd .m{font-size:17px;font-weight:600;}
+
+  /* ---- 工事行 ---- */
+  .job{width:100%;padding:15px 17px;background:transparent;border:1px solid var(--line);
+    border-radius:2px;cursor:pointer;text-align:left;margin-bottom:8px;}
+  .job.on{background:var(--tint);border:1.5px solid var(--green);}
+  .job .no{font:600 19px/1.2 ui-monospace,monospace;letter-spacing:.06em;color:var(--green);}
+  .job .nm{margin-top:6px;font-size:18px;line-height:1.4;}
+  .job .mt{margin-top:6px;font-size:13px;color:var(--faint);}
+  .job .badge{display:inline-block;margin-top:8px;padding:4px 9px;background:var(--tint);
+    color:var(--green);border-radius:2px;font-size:13px;font-weight:600;}
+  .jrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line-w);}
+  .jrow.stale{background:var(--mag-bg);border-left:3px solid var(--mag);padding:12px 14px;border-radius:2px;}
+  .jrow.soon{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 14px;border-radius:2px;}
+  .jrow.soon .no,.jrow.soon .nm{color:var(--amber);}
+  .jrow.soon .nm{font-weight:600;}
+  .jrow .bd2{flex:1;min-width:0;}
+  .jrow.stale .no{color:var(--mag-d);}
+  .jrow.stale .nm{color:var(--mag-d);font-weight:600;}
+  .jrow.stale .mt{color:var(--mag-l);}
+  .jrow .warn{margin-top:8px;font-size:14px;font-weight:600;color:var(--mag-d);}
+  .trash{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+    background:transparent;border:1px solid rgba(32,30,29,.22);border-radius:2px;
+    font-size:22px;color:var(--muted);cursor:pointer;}
+  .jrow.stale .trash{border-color:rgba(214,0,108,.45);color:var(--mag-d);}
+  .restore{min-height:44px;padding:10px 14px;background:transparent;border:1px solid var(--line-s);
+    border-radius:2px;font-size:15px;cursor:pointer;}
+  .warnbox{background:var(--mag-bg);border-left:3px solid var(--mag);border-radius:2px;
+    padding:12px 14px;font-size:14px;color:var(--mag-d);margin-bottom:14px;line-height:1.6;}
+  #ovList p{margin:0 0 14px;font-size:16px;line-height:1.7;}
+  #ovList b{color:var(--mag-d);}
+
+  /* ---- テンキー ---- */
+  .padv{font-size:44px;font-weight:700;text-align:center;padding:10px 0;letter-spacing:.02em;}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .pad button{height:62px;background:var(--field);border:1px solid var(--line);border-radius:2px;
+    font-size:26px;font-weight:600;cursor:pointer;}
+  .pad button.bs{background:transparent;}
+
+  /* ---- 休み ---- */
+  .offitem{border:1px solid var(--line);border-radius:2px;padding:13px 15px;margin-bottom:8px;background:var(--card);}
+  .offitem .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+  .offitem .nm{font-size:18px;font-weight:600;}
+  .offitem .rs{display:flex;gap:6px;}
+  .offitem .rs .chip{flex:1;justify-content:center;text-align:center;min-height:46px;padding:10px 2px;font-size:15px;}
+
+  /* ---- 確認・完了 ---- */
+  .cfm dt{font-size:12px;color:var(--faint);}
+  .cfm dd{font-size:19px;margin:2px 0 16px;}
+  .cfm dd .no{font:600 19px/1.2 ui-monospace,monospace;letter-spacing:.06em;color:var(--green);}
+  .cfmtot{display:flex;align-items:baseline;justify-content:space-between;
+    padding-top:14px;border-top:1px solid var(--line);margin-bottom:14px;}
+  .cfmtot .l{font-size:16px;} .cfmtot .v{font-size:24px;font-weight:700;}
+  .srow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 0;
+    border-bottom:1px solid var(--line-w);}
+  .srow .n{font-size:18px;} .srow .n em{font-style:normal;font-size:12px;color:var(--green);margin-left:6px;}
+  .srow .t{font-size:20px;font-weight:600;}
+  .srow .d{font-size:13px;color:var(--faint);margin-top:3px;}
+  .received{font-size:12px;letter-spacing:.14em;color:var(--muted);}
+  .done-h{margin:10px 0 22px;font-size:34px;font-weight:700;}
+
+  .empty{text-align:center;color:var(--faint);font-size:14px;padding:40px 0;}
+  .screen{display:none;} .screen.on{display:block;}
+
+  /* ---- この端末の名前 ---- */
+  .mebar{display:flex;align-items:baseline;gap:10px;margin-top:26px;padding:12px 14px;
+    background:var(--card);border:1px solid var(--line-w);border-radius:2px;}
+  .mebar .l{font-size:12.5px;color:var(--faint);}
+  .mebar .n{font-size:18px;font-weight:600;}
+  .mebar .ch{margin-left:auto;background:transparent;border:none;font-size:13.5px;
+    color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px 0;}
+
+  /* ---- 送信履歴 ---- */
+  .hmon{font-size:14px;font-weight:700;color:var(--muted);margin:18px 0 8px;}
+  .hcard{border:1px solid var(--line);border-radius:2px;padding:15px 16px;margin-bottom:12px;background:var(--card);}
+  .hcard .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .hcard .dt{font-size:14.5px;color:var(--muted);}
+  .hcard .tt{font-size:21px;font-weight:700;}
+  .hcard .no{font:600 16px/1.2 ui-monospace,monospace;letter-spacing:.05em;color:var(--green);}
+  .hcard .nm{margin-top:5px;font-size:17.5px;line-height:1.4;}
+  .hcard .mt{margin-top:6px;font-size:13.5px;color:var(--faint);line-height:1.7;}
+  .hcard .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px;}
+  .hcard .acts button{min-height:54px;padding:8px 4px;border-radius:2px;font-size:15px;line-height:1.3;
+    font-family:inherit;cursor:pointer;background:transparent;border:1px solid var(--line-s);color:var(--ink);}
+  .hcard .acts button.rep{border-color:var(--green);color:var(--green);font-weight:600;}
+  .hcard .acts button.del{border-color:rgba(214,0,108,.45);color:var(--mag-d);}
+  .flash{background:var(--tint);border-left:3px solid var(--green);border-radius:2px;
+    padding:12px 14px;font-size:14.5px;color:var(--green-d);margin-bottom:14px;line-height:1.6;}
+  .whybox .lb{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px;}
+
+  /* ---- 工事一覧のしぼり込み ---- */
+  /* 1行3つ。数が半端でも、最後の行は横に伸びて隙間なく埋まる */
+  .fillrow{display:flex;flex-wrap:wrap;gap:8px;}
+  .fillrow .chip{flex:1 1 calc(33.333% - 6px);min-height:50px;padding:9px 4px;font-size:15px;
+    white-space:normal;line-height:1.3;display:flex;align-items:center;justify-content:center;
+    text-align:center;gap:4px;}
+  .fillrow .chip .n{font-size:11.5px;color:var(--faint);}
+  .fillrow .chip.on .n{color:rgba(243,242,242,.8);}
+  .flbl{font-size:12.5px;color:var(--muted);margin:16px 0 8px;}
+  .fixbar{position:sticky;bottom:0;background:var(--paper);padding:14px 0 6px;
+    border-top:1px solid var(--line-w);margin-top:24px;}
+  .fixbar .sm{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:10px;}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style id="kaisha-iro">:root{--green:#161616;--green-d:#0A0A0A;--tint:#ECECEC}:root{--paper:#F6F5F2;--card:#FFFFFF;--field:#EFEDE9;--ink:#121212;--muted:#6B6B6B;--faint:#9A9A9A;--mag:#A3352D;--mag-d:#8A2A23;--mag-bg:#F6E8E6;--mag-l:#A3352D;--amber:#6B5A3A;--amber-bg:#F1EEE8;--steel:#3A3A3A;--steel-bg:#F0EFEC;--blue:#121212;--blue-d:#000000;--blue-bg:#F0EFEC;--yel:#8A7A55;--yel-bg:#F3F0E8;--yel-d:#3A3220;--ks-bg:#F0EFEC;--ks-line:#121212;--ks-ink:#121212}body{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;letter-spacing:.02em}</style>
+</head>
+<body>
+
+<!-- ===================== 名前の登録（初回） ===================== -->
+<div id="scMe" class="screen">
+<div class="wrap">
+  <div class="brand">GLOBAL WORKS</div>
+  <h1 class="big" style="font-size:30px">お名前を選んでください</h1>
+  <div class="sub" id="meSub"></div>
+  <div style="margin-top:20px"><input type="text" id="meSearch" placeholder="名前で探す"></div>
+  <div id="meList" style="margin-top:18px"></div>
+  <button class="btn o sm" id="meCancel" style="margin-top:18px;display:none" onclick="goTop()">やめる</button>
+</div>
+</div>
+
+<!-- ===================== トップ ===================== -->
+<div id="scTop" class="screen on">
+<div class="wrap">
+  <div class="brand">GLOBAL WORKS</div>
+  <h1 class="big">日報</h1>
+  <div class="sub" id="topDate"></div>
+  <div class="menu">
+    <button class="mbtn p" onclick="goSend()">日報を送る<div class="s">職長 ─ 今日の分を入力</div></button>
+    <button class="mbtn o" onclick="goHist()">送信履歴<div class="s" id="topHistSub">直近1か月 自分が送った日報</div></button>
+    <button class="mbtn g" onclick="goJobs()">工事一覧<div class="s" id="topJobsSub">注番と件名を調べる</div></button>
+  </div>
+  <div class="mebar" id="topMe" style="display:none">
+    <span class="l">この端末</span><span class="n" id="topMeName"></span>
+    <button class="ch" onclick="openMe(true)">名前を変える</button>
+  </div>
+  <div class="lastsend" id="topLast"></div>
+</div>
+</div>
+
+<!-- ===================== 送信履歴 ===================== -->
+<div id="scHist" class="screen">
+  <div class="bar-top"><button class="bk" onclick="goTop()">戻る</button><span class="tt">送信履歴</span>
+    <span class="rt" id="histMonth"></span></div>
+  <div class="wrap">
+    <div id="histFlash"></div>
+    <div class="note" style="margin-top:0" id="histNote"></div>
+    <div id="histList" style="margin-top:14px"></div>
+    <div class="note">今月に送った分だけ出ています。先月より前の分は事務所で直してもらってください。</div>
+  </div>
+</div>
+
+<!-- ===================== 入力 ①〜⑥ ===================== -->
+<div id="scStep1" class="screen">
+  <div class="bar-top"><button class="bk" onclick="leaveInput()">戻る</button><span class="tt" id="ttStep1">日報を送る</span>
+    <div class="ksbar"></div></div>
+  <div class="wrap">
+    <div class="sec">
+      <div class="step">1 ── 日付</div>
+      <button class="card on" onclick="openSheet('cal')">
+        <span class="rt">変更</span><span class="big" id="fDate"></span>
+      </button>
+      <div class="dwarn" id="fDateWarn"></div>
+    </div>
+    <div class="sec">
+      <div class="step" id="fLeadStep">2 ── 職長名</div>
+      <button class="card" id="cForeman" onclick="openLeadSheet()">
+        <span class="rt">変える</span><span class="big" id="fForeman">タップして選ぶ</span>
+      </button>
+      <div class="note" id="fLeadNote">職長でない人が送るときは空欄にできます。</div>
+    </div>
+    <div class="sec">
+      <div class="step">3 ── 工事</div>
+      <button class="card" id="cJob" onclick="openSheet('job')">
+        <span class="no none" id="fJobNo">注番なし</span>
+        <div class="nm" id="fJobNm"></div>
+        <div class="hint">タップして選び直す</div>
+      </button>
+      <div class="dwarn" id="fJobWarn"></div>
+    </div>
+    <div class="sec">
+      <div class="step">4 ── 区分</div>
+      <div class="kgrid" id="fKubun"></div>
+      <div class="note">注番に「工」「設」を足す必要はありません。常任メンバーを決めてある区分を選ぶと、下のメンバーがその常任メンバーだけになります。ほかの区分は、下から選んでください。</div>
+    </div>
+    <div class="sec">
+      <div class="step">5 ── メンバー <em id="fSelN"></em></div>
+      <div class="mgtabs" id="fMGroups"></div>
+      <div id="fMembersWrap"></div>
+      <button class="btn d" style="margin-top:10px" onclick="openSheet('member')">＋ 他の人を追加（名簿から選ぶ）</button>
+      <div class="note" id="fRosterNote"></div>
+    </div>
+    <div class="sec">
+      <div class="step">6 ── 本日休みのメンバー</div>
+      <button class="card" id="cOff" onclick="openSheet('off')"><span class="big off" id="fOff">なし</span></button>
+      <div class="note">いなければそのまま。休み・有給・欠勤・振休・特休を人ごとに選べます。</div>
+    </div>
+    <button class="btn" id="btnToTime" onclick="goStep2()">時間の入力へ　→</button>
+    <div class="note" id="fStepHint" style="color:var(--steel)"></div>
+  </div>
+</div>
+
+<!-- ===================== 入力 ⑦⑧ ===================== -->
+<div id="scStep2" class="screen">
+  <div class="bar-top"><button class="bk" onclick="showScreen('scStep1')">戻る</button><span class="tt">7 ── 時間の入力</span>
+    <div class="ksbar"></div></div>
+  <div class="wrap">
+    <div class="sec">
+      <div class="step">全員分の時間</div>
+      <div class="note" style="margin-top:0;margin-bottom:10px">ここに入れると下の全員に入ります</div>
+      <div id="fAllRows"></div>
+      <button class="btn d" onclick="toggleMore()" id="fMoreBtn"></button>
+      <div id="fMoreRows" style="margin-top:8px"></div>
+    </div>
+    <div class="sec">
+      <div class="step">個別 <em id="fIndN"></em> <span style="float:right;color:var(--faint)">違う人だけタップ</span></div>
+      <div class="note" style="margin-top:0;margin-bottom:10px">時間が違う人、遅刻・早退した人だけタップして直します。遅刻・早退はここから、その人だけに入れます。</div>
+      <div id="fPersonRows"></div>
+    </div>
+    <div class="sec">
+      <div class="step">8 ── チェック項目</div>
+      <div id="fChecks"></div>
+      <div class="note" id="fChecksNote"></div>
+    </div>
+    <div class="fixbar">
+      <div class="sm"><span id="fSum"></span></div>
+      <button class="btn" onclick="goConfirm()">内容を確認する　→</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 送信前の確認 ===================== -->
+<div id="scConfirm" class="screen">
+  <div class="bar-top"><button class="bk" onclick="showScreen('scStep2')">戻る</button><span class="tt" id="ttCfm">送信前の確認</span>
+    <div class="ksbar"></div></div>
+  <div class="wrap">
+    <div class="note" style="margin-top:0" id="cfmLead">この内容で送ります</div>
+    <h1 class="big" style="font-size:30px" id="cfmDate"></h1>
+    <!-- 「同じ内容で送る」から来たときだけ：日付を変えるボタンと、同じ日・同じ注番の黄色い注意 -->
+    <button class="chip sm" id="cfmDateBtn" style="display:none;margin-top:8px" onclick="openSheet('cal')">日付を変える</button>
+    <div class="dwarn" id="cfmDup"></div>
+    <dl class="cfm" id="cfmBox" style="margin-top:22px"></dl>
+    <div id="cfmKs"></div>
+    <div class="cfmtot"><span class="l" id="cfmPeople"></span><span class="v" id="cfmTotal"></span></div>
+    <div id="cfmRows"></div>
+    <div id="cfmWarn" style="margin-top:16px"></div>
+    <div class="whybox" id="cfmWhy" style="display:none;margin-top:20px">
+      <div class="lb">直す理由（事務所の修正履歴に残ります）</div>
+      <input type="text" id="cfmWhyIn" placeholder="例：時間を間違えて送った">
+    </div>
+    <div class="note" style="margin-top:20px" id="cfmNote">送信すると事務所に届きます・あとから直せます</div>
+    <button class="btn" style="margin-top:10px" id="btnSend" onclick="submitNippo()">送信する</button>
+    <button class="btn o sm" style="margin-top:10px" onclick="showScreen('scStep2')">直す（入力に戻る）</button>
+  </div>
+</div>
+
+<!-- ===================== 送信完了 ===================== -->
+<div id="scDone" class="screen">
+  <div class="bar-top"><span class="tt">送信完了</span></div>
+  <div class="wrap">
+    <div class="received" id="doneAt"></div>
+    <div class="done-h">送信しました</div>
+    <div style="font-size:15px;color:var(--muted)" id="doneSub"></div>
+    <div style="margin-top:6px;font-size:18px" id="doneJob"></div>
+    <div style="margin-top:6px;font-size:15px;color:var(--muted)" id="doneCnt"></div>
+    <button class="btn" style="margin-top:26px" onclick="continueNext()">続けてもう1件送る
+      <div style="font-size:13px;font-weight:400;margin-top:6px;color:rgba(243,242,242,.75)">日付・職長・メンバーはそのまま。工事と時間から入力（メンバーも変えられます）</div></button>
+    <button class="btn o" style="margin-top:12px" onclick="finishSend()">終わる</button>
+    <div class="note" style="margin-top:20px">午前A現場・午後B現場のように、1日に何件でも送れます。</div>
+  </div>
+</div>
+
+<!-- ===================== 工事一覧 ===================== -->
+<div id="scJobs" class="screen">
+  <div class="bar-top"><button class="bk" onclick="goTop()">戻る</button><span class="tt">工事一覧</span></div>
+  <div class="wrap">
+    <input type="text" id="jSearch" placeholder="注番・件名で検索">
+    <div class="fillrow" id="jFilters" style="margin-top:14px"></div>
+    <div class="flbl">担当でしぼる</div>
+    <div class="fillrow" id="jOwners" style="margin-bottom:16px"></div>
+    <div id="jWarn"></div>
+    <div style="font-size:13px;color:var(--faint);margin-bottom:10px" id="jCount"></div>
+    <div id="jList"></div>
+    <div class="note">注番に「工」「設」は付きません。区分（現場/工場/設計）は日報の入力で選びます。</div>
+  </div>
+</div>
+
+<!-- ===================== シート ===================== -->
+<div class="bd" id="bd" onclick="closeSheet()"></div>
+
+<div class="sheet" id="shCal">
+  <h2>日付を選ぶ</h2>
+  <div class="chips" style="margin-bottom:14px">
+    <button class="chip sm" onclick="pickToday()">今日</button>
+    <button class="chip sm" onclick="pickYesterday()">昨日</button>
+  </div>
+  <div class="calhd">
+    <button onclick="calMove(-1)">← 前の月</button>
+    <span class="m" id="calM"></span>
+    <button onclick="calMove(1)">次の月 →</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div class="note">下線＝送信済みの日。先の日付は選べません。</div>
+  <button class="btn o sm" style="margin-top:14px" onclick="closeSheet()">閉じる</button>
+</div>
+
+<div class="sheet" id="shForeman">
+  <h2>職長を選ぶ</h2>
+  <div id="shForemanList"></div>
+  <button class="btn d" style="margin-top:12px" onclick="clearForeman()">空欄にする（職長なしで送る）</button>
+  <button class="btn ksgo" style="margin-top:16px;display:none" onclick="enterKs()">監督・指揮者の現場の現場
+    <span class="s">職長のかわりに、監督（1人）と指揮者（何人でも）をえらびます</span></button>
+  <button class="btn o sm" style="margin-top:10px" onclick="closeSheet()">閉じる</button>
+</div>
+
+<!-- 監督・指揮者をえらぶ（監督・指揮者モードのとき、職長のかわり） -->
+<div class="sheet" id="shKs">
+  <h2>監督・指揮者をえらぶ</h2>
+  <div id="ksList"></div>
+  <button class="btn d" id="ksAllBtn" style="margin-top:14px;text-align:center" onclick="toggleKsAll()"></button>
+  <button class="btn" style="margin-top:12px" onclick="closeSheet()">これで決める</button>
+</div>
+
+<!-- ふつうのモードのまま、3つの現場の区分をえらんだとき -->
+<div class="sheet" id="shKsAsk">
+  <h2>監督・指揮者の現場ではないですか？</h2>
+  <div class="note" style="margin-top:0;margin-bottom:14px;font-size:15px" id="ksAskTx"></div>
+  <button class="btn ks" onclick="ksAskYes()">監督・指揮者で入れなおす
+    <span class="s">工事と区分はそのまま。監督・指揮者をえらぶ画面へ進みます</span></button>
+  <button class="btn o sm" style="margin-top:10px" onclick="ksAskNo()">このまま職長で送る</button>
+</div>
+
+<div class="sheet" id="shJob">
+  <h2>工事を選ぶ</h2>
+  <div class="chips" id="jobTabs" style="margin-bottom:12px"></div>
+  <div id="jobOwnWrap">
+    <div class="flbl" style="margin-top:0">担当でしぼる</div>
+    <div class="fillrow" id="jobOwners" style="margin-bottom:14px"></div>
+  </div>
+  <div id="jtNo">
+    <input type="text" id="jobSearch" placeholder="注番・件名で検索" style="margin-bottom:12px">
+    <div class="lbl" id="jobListLbl">最近使った工事</div>
+    <div id="jobList"></div>
+  </div>
+  <div id="jtFree" style="display:none">
+    <div class="lbl" style="margin-top:0">件名だけで登録されている工事</div>
+    <div class="note" style="margin-top:0;margin-bottom:10px">注番がまだ出ていない工事です。あとで事務所が注番を付けます。</div>
+    <div id="freeList"></div>
+  </div>
+  <div id="jtNew" style="display:none">
+    <div class="lbl" style="margin-top:0">件名を手で入力</div>
+    <input type="text" id="newJobName" placeholder="工事件名">
+    <button class="btn" style="margin-top:12px" onclick="commitNewJob()">この件名で決定</button>
+  </div>
+  <button class="btn o sm" style="margin-top:14px" onclick="closeSheet()">閉じる</button>
+</div>
+
+<div class="sheet" id="shMember">
+  <h2>他の人を追加</h2>
+  <input type="text" id="memberSearch" placeholder="名前で検索">
+  <div class="note" style="margin-bottom:4px">名簿の全員（自社・常駐協力・外注協力）。タップで入切、選んだ人は上に足されます。</div>
+  <div id="memberAll"></div>
+  <div class="lbl">名簿にない応援</div>
+  <div class="chips" id="guestList" style="margin-bottom:10px"></div>
+  <input type="text" id="guestName" placeholder="＋ 応援の人を手で入力（他社・スポットの人）">
+  <button class="btn sm" style="margin-top:10px" onclick="addGuest()">追加する</button>
+  <div class="note">入れた人はこの日報だけに入ります。よく来る人は事務所に名簿へ追加してもらってください。</div>
+  <button class="btn o sm" style="margin-top:14px" onclick="closeSheet()">完了</button>
+</div>
+
+<div class="sheet" id="shOff">
+  <h2>休みの人を選ぶ</h2>
+  <div class="note" style="margin-top:0">選ぶと「休み」で入り、⑤メンバーからは自動で外れます。有給などはあとで選べます。</div>
+  <div id="offSelected" style="margin-top:14px"></div>
+  <div class="lbl">＋ 休みの人を追加</div>
+  <div class="mgtabs" id="offMGroups"></div>
+  <div id="offCandidates"></div>
+  <button class="btn o sm" style="margin-top:14px" onclick="closeSheet()">閉じる</button>
+</div>
+
+<div class="sheet" id="shPad">
+  <h2 id="padTitle"></h2>
+  <div class="chips" id="padKinds" style="margin-bottom:10px"></div>
+  <button class="btn d sm" id="padMoreBtn" style="display:none;margin-bottom:10px" onclick="togglePadMore()"></button>
+  <div class="chips" id="padMoreKinds" style="display:none;margin-bottom:10px"></div>
+  <div class="padv" id="padVal">0</div>
+  <div class="chips" id="padQuick"></div>
+  <div class="pad" id="padKeys"></div>
+  <button class="btn" style="margin-top:12px" onclick="applyPad()">決定</button>
+  <button class="btn d" style="margin-top:10px;display:none;text-align:center" id="padReset" onclick="resetPerson()">全員分に戻す</button>
+  <button class="btn o sm" style="margin-top:10px" onclick="closeSheet()">閉じる</button>
+</div>
+
+<div class="sheet" id="shDel">
+  <h2>この日報を消します</h2>
+  <div style="font-size:15px;color:var(--muted)" id="dlDate"></div>
+  <div style="font-size:19px;font-weight:600;margin-top:4px" id="dlJob"></div>
+  <div style="font-size:14px;color:var(--faint);margin-top:6px" id="dlSum"></div>
+  <div class="lbl">消す理由（事務所の修正履歴に残ります）</div>
+  <input type="text" id="dlWhy" placeholder="例：二重に送ってしまった">
+  <div class="note">この送信の全員分が消えます。消したことは事務所の修正履歴に残ります。元には戻せません。</div>
+  <button class="btn" style="margin-top:16px;background:var(--mag)" onclick="doDelete()">消す</button>
+  <button class="btn o sm" style="margin-top:10px" onclick="closeSheet()">やめる</button>
+</div>
+
+
+<!-- 平日の時間が1日の上限を超えるときは送らない。閉じると確認画面に戻る（入力はそのまま） -->
+<div class="sheet" id="shOver">
+  <h2>送れません</h2>
+  <div id="ovList"></div>
+  <div class="note">・残業なら「残業」の区分に入れてください<br>・送り直しなら、送信履歴の「直す」から変えてください</div>
+  <button class="btn o sm" style="margin-top:16px" onclick="closeSheet()">閉じる</button>
+</div>
+
+<div class="sheet" id="shClose">
+  <h2>この工事を閉じます</h2>
+  <div style="font-size:20px;font-weight:600" id="clNo"></div>
+  <div style="font-size:18px;margin-top:4px" id="clName"></div>
+  <div style="font-size:13px;color:var(--faint);margin-top:6px" id="clOwner"></div>
+  <div id="clFixed"></div>
+  <div class="note">今後の日報では選べなくなります。過去の日報はそのまま残ります。</div>
+  <button class="btn" style="margin-top:16px" onclick="doClose()">閉じる</button>
+  <button class="btn o sm" style="margin-top:10px" onclick="closeSheet()">やめる</button>
+</div>
+
+<script>
+/* ================== Firebase ================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDEr_ZMsZSXriQgdddkmsRxZikC73V87cU",
+  authDomain: "nippo-globalworks.firebaseapp.com",
+  databaseURL: "https://nippo-globalworks-default-rtdb.firebaseio.com",
+  projectId: "nippo-globalworks",
+  storageBucket: "nippo-globalworks.firebasestorage.app",
+  messagingSenderId: "791963724967",
+  appId: "1:791963724967:web:acfd28a366b70a6f60bf82"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ================== 定数 ================== */
+const MAIN_KINDS = ["平日工場","平日現場","工場残業","現場残業"];
+const MORE_KINDS = ["休日工場","休日現場","移動行き","移動帰り","早出","深夜","突発"];
+const ALL_KINDS  = MAIN_KINDS.concat(MORE_KINDS);
+const PAPER_KINDS = ["平日工場","平日現場","休日工場","休日現場","工場残業","現場残業","移動行き","移動帰り","早出","深夜","突発"];
+const OT_KINDS   = ["工場残業","現場残業","早出","深夜"];
+const OFF_REASONS = ["休み","有給","欠勤","振休","特休"];
+const KUBUN = ["現場","工場","事務所","その他"];
+/* 監督・指揮者の手当がつく現場（職長はいない）。監督・指揮者モードでは、区分はこの3つだけ出す */
+const KS_KUBUN = [];
+const CHECKS = ["出張","夜勤"];          /* 全員一律。遅刻・早退は人ごとに入れる */
+const MINUS_KINDS = ["遅刻","早退"];      /* 引く時間。人ごとのテンキーで入れる */
+const WD = ["日","月","火","水","木","金","土"];
+const YAKUIN = [];
+const WORK_KINDS = ["平日工場","平日現場","休日工場","休日現場"];
+const MGROUPS = ["自社","常駐協力","外注協力"];
+const ALLOW_BORDER = 4;   /* 実働がこの時間以下なら 0.5 */
+/* 同じ人・同じ日の「平日」とつく区分の合計が、これを超えたら送らない。
+   管理画面の朝のチェック（kanri.html の CHK_LIMIT）と同じ数にしておくこと */
+const WEEKDAY_LIMIT = 8;
+const DAY_CHECK_WAIT = 6000;   /* その日の日報を読むのを待つ時間（ミリ秒）。過ぎたら確かめずに送る */
+const STALE_DAYS = 30;
+/* 読み込みの途中でも画面を切り替えられるように、ここで決めておく */
+const SCREENS=["scMe","scTop","scStep1","scStep2","scConfirm","scDone","scJobs","scHist"];
+
+/* ================== データ ================== */
+/* WRAW＝名簿をキーつきのまま持っておく（開いた日を書くとき、名前からキーをさがすため） */
+let WORKERS=[], WRAW={}, JOBS=[], TEAMS={}, STATIONED=new Set(), CLOSED=[];
+let ALLDATA={}, LASTUSED={}, FREE_NAMES=[], SENT_DAYS=new Set();
+let ready=false;
+
+let S = {
+  date: todayStr(), foreman:null, job:null, jobFree:null, kubun:"現場",
+  sel:[], off:[], guests:[], all:{}, ovr:{}, more:false, foremanAuto:false,
+  checks:{出張:false,夜勤:false}, late:{}, early:{},
+  jobTab:"fixed", jobOwner:"", pad:"0", padTarget:null, padMore:false, calY:0, calM:0, closeTarget:null,
+  mgOpen:{"自社":true,"常駐協力":false,"外注協力":false},
+  offMgOpen:{"自社":true,"常駐協力":false,"外注協力":false},
+  /* 送信履歴から直す・消すとき */
+  mode:"new", editBatch:null, editYm:null, editAt:"", editB:null, orig:null,
+  /* 班の常任から自動で入れたメンバー（まだ自分でえらんでいないかを見るため） */
+  selAuto:[],
+  /* 直しているとき、その日報を最初に送った人。空なら今の端末の名前を入れる */
+  sentBy:"",
+  delB:null, flash:"",
+  /* 送信履歴の「同じ内容で送る」から来た（確認画面に「日付を変える」と、同じ日・同じ注番の注意を出す） */
+  fromCopy:false,
+  /* 監督・指揮者モード。kan＝監督、kanNone＝「監督なし（指揮者だけ）」を押した、shiki＝指揮者（何人でも）、
+     ksAuto＝そのために自動でメンバーに入れた人。
+     ksAsked＝「監督・指揮者の現場ではないですか？」に「このまま職長で送る」と答えた。ksAll＝○の無い人も出す */
+  ks:false, kan:null, kanNone:false, shiki:[], ksAuto:[], ksAsked:false, ksAll:false
+};
+
+/* この端末を使う人。確認アプリと同じ鍵を使う（同じ場所に置いてあるので共通） */
+const ME_KEY = "globalworks.me";
+let ME = "";
+try{ ME = localStorage.getItem(ME_KEY) || ""; }catch(e){ ME = ""; }
+let meCanCancel = false;
+let HIST = [];
+
+/* ================== 小道具 ================== */
+function todayStr(){ const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function isKana(s){ return /^[ァ-ヴー]+$/.test(s); }
+function byLen(a,b){ return (isKana(a)-isKana(b))||(a.length-b.length)||a.localeCompare(b,"ja"); }
+function fmt(v){ return v ? Number(v).toFixed(1) : "−"; }
+function f1(v){ return (Math.round((v||0)*10)/10).toFixed(1); }
+function r1(v){ return Math.round((v||0)*10)/10; }
+function totalOf(h){ h=h||{}; return ALL_KINDS.reduce((a,k)=>a+(h[k]||0),0); }
+function hoursFor(n){ return S.ovr[n] || S.all; }
+/* 遅刻・早退は人ごと */
+function lateFor(n){ return S.late[n]||0; }
+function earlyFor(n){ return S.early[n]||0; }
+function minusFor(n){ return lateFor(n)+earlyFor(n); }
+/* その人の差引後の時間 */
+function netFor(n){ return Math.max(0, totalOf(hoursFor(n)) - minusFor(n)); }
+/* その人に何か個別の入力があるか（時間の上書き・遅刻・早退） */
+function hasOwn(n){ return !!S.ovr[n] || !!S.late[n] || !!S.early[n]; }
+/* 1人ぶんの内訳を、同じくらいの大きさで横に並べる */
+function brkFor(n){
+  const h=hoursFor(n);
+  const p=PAPER_KINDS.filter(k=>h[k]).map(k=>'<span>'+esc(k)+' '+f1(h[k])+'</span>');
+  if(S.late[n])  p.push('<span class="mn">遅刻 −'+f1(S.late[n])+'</span>');
+  if(S.early[n]) p.push('<span class="mn">早退 −'+f1(S.early[n])+'</span>');
+  return p.length ? p.join('<span class="sep">／</span>') : '<span class="z">未入力</span>';
+}
+function netOf(r){ return Math.max(0, totalOf(r.h)-(r.late||0)-(r.early||0)); }
+function dLabel(ds){ const d=new Date(ds+"T00:00:00");
+  return isNaN(d)?ds:(d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+WD[d.getDay()]+"）"); }
+function dShort(ds){ const d=new Date(ds+"T00:00:00");
+  return isNaN(d)?ds:((d.getMonth()+1)+"/"+d.getDate()+"（"+WD[d.getDay()]+"）"); }
+function daysAgo(ds){ if(!ds) return null;
+  const a=new Date(ds+"T00:00:00"), b=new Date(todayStr()+"T00:00:00");
+  return isNaN(a)?null:Math.round((b-a)/86400000); }
+function agoLabel(d){ return d===null?"使用なし":d===0?"今日に使用":d===1?"昨日に使用":d+"日前に使用"; }
+/* ---- 工期 ---- */
+function daysUntil(ds){ if(!ds) return null;
+  const a=new Date(ds+"T00:00:00"), b=new Date(todayStr()+"T00:00:00");
+  return isNaN(a)?null:Math.round((a-b)/86400000); }
+/* null=通常 / "amber"=終了7日前から / "red"=終了当日から または1か月未使用 */
+function jobAlert(j){
+  if(!j||j.fixed) return null;
+  if(j.end){
+    const d=daysUntil(j.end);
+    if(d===null) return null;
+    if(d<=0) return "red";
+    if(d<=7) return "amber";
+    return null;
+  }
+  const u=daysAgo(LASTUSED[j.no]);
+  return (u!==null&&u>STALE_DAYS) ? "red" : null;
+}
+function isStale(j){ return jobAlert(j)!==null; }
+function alertTx(j){
+  const a=jobAlert(j);
+  if(a==="red")   return j.end ? (daysUntil(j.end)===0?"工期 本日まで":"工期 "+(-daysUntil(j.end))+"日超過") : "1か月以上なし";
+  if(a==="amber") return "工期 あと"+daysUntil(j.end)+"日";
+  return "";
+}
+function dOnly2(ds){ const d=new Date(ds+"T00:00:00");
+  return isNaN(d)?ds:((d.getMonth()+1)+"/"+d.getDate()); }
+function termTx(j){
+  if(!j.start&&!j.end) return "";
+  return "工期 "+(j.start?dOnly2(j.start):"―")+"〜"+(j.end?dOnly2(j.end):"―");
+}
+
+/* ---- 名簿の3グループ（旧データの「協力」は「常駐協力」として扱う） ---- */
+function mGroupOf(w){
+  if(!w) return "自社";
+  if(w.kubun==="自社") return "自社";
+  if(w.kubun==="外注協力") return "外注協力";
+  return "常駐協力";
+}
+function activeWorkers(){ return WORKERS.filter(w=>w.active!==false); }
+function selfNames(){ return activeWorkers().filter(w=>mGroupOf(w)==="自社").map(w=>w.name); }
+function groupNames(g){ return activeWorkers().filter(w=>mGroupOf(w)===g).map(w=>w.name).sort(byLen); }
+function groupOfName(n){
+  const w=WORKERS.find(x=>x.name===n);
+  if(w) return mGroupOf(w);
+  return S.guests.indexOf(n)>=0 ? "応援" : "自社";
+}
+function partnerGroups(){ const g={};
+  activeWorkers().filter(w=>mGroupOf(w)!=="自社").forEach(w=>{ (g[w.shozoku]=g[w.shozoku]||[]).push(w.name); });
+  return g; }
+
+/* ---- 職長手当（工数） ---- */
+/* 実働＝平日/休日の工場・現場の合計から遅刻・早退を引いたもの */
+function workNetFor(n){
+  const h=hoursFor(n);
+  const w=WORK_KINDS.reduce((a,k)=>a+(h[k]||0),0)-minusFor(n);
+  return Math.max(0,w);
+}
+/* 本人も数える。役員7名は数えない。休みの人（S.off）は入らない。
+   実働が0の人（移動・残業だけの日）も数えない。
+   実働が少しでもあれば、4時間以下は0.5、それより上は1.0 */
+function autoAllow(){
+  return S.sel.reduce((a,n)=>{
+    if(YAKUIN.indexOf(n)>=0) return a;
+    const w=workNetFor(n);
+    if(w<=0) return a;
+    return a + (w<=ALLOW_BORDER ? 0.5 : 1);
+  },0);
+}
+function allowTx(v){ return (Math.round((v||0)*10)/10).toFixed(1); }
+function monthRows(m){ return (ALLDATA[m]&&ALLDATA[m].rows)?ALLDATA[m].rows.filter(Boolean):[]; }
+function allRows(){ return Object.keys(ALLDATA).reduce((a,m)=>a.concat(monthRows(m)),[]); }
+function jobKey(r){ return r.no || r.j || ""; }
+function openJobs(){ return JOBS.filter(j=>j.active!==false && CLOSED.indexOf(j.no)<0); }
+function curYm(){ return todayStr().slice(0,7); }
+/* 内訳がおなじ内容かどうかを見るための文字列 */
+function hKey(h){ h=h||{}; return ALL_KINDS.filter(k=>h[k]).map(k=>k+":"+r1(h[k])).join(","); }
+/* batch が付いていない古い行のための組み分け */
+function rowBatchKey(r){ return r.batch || (r.d+"|"+jobKey(r)); }
+function inBatch(r,b){
+  return b.batch ? r.batch===b.batch
+    : (rowBatchKey(r)===b.key && (r.f||"")===(b.rows[0].f||""));
+}
+function stampNow(){ const n=new Date();
+  return (n.getMonth()+1)+"/"+n.getDate()+" "+
+    String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"); }
+/* 事務所の修正履歴（管理画面と同じ形）に残す */
+function pushLog(what, why, ym){
+  return db.ref("log").push({ t:stampNow(), who:ME||"（名前が未登録の端末）",
+    ym:ym||curYm(), what:what, why:why||"（理由なし）" });
+}
+
+/* ---- 月の日報を書きこむ ----
+   「まるごと読む → 手元で足す・消す → まるごと書く」だと、そのあいだに別の人が書きこんだ分が
+   上書きで消えてしまう。なので Firebase の transaction で書く。
+   change(rows) に、その月の最新の行の並びを渡す。新しい並びを返すと書く。何も返さなければ書かずにやめる。
+   書く直前に別の人が書きこんでいたら、Firebase が最新の中身で change をやりなおすので、その人の分は消えない。
+   change は何回呼ばれてもよいように作ること（渡された並びの外のものを書き換えない）。
+   rows と updatedAt を一緒に書く。ほかの項目（yakuin など）はそのまま残す。
+   書けたら true、やめたら false */
+const GONE_MSG = "ほかの人が先に直しました。画面を開きなおしてください";
+function rowsIn(cur){
+  const v = cur && cur.rows;
+  if(!v) return [];
+  return (Array.isArray(v) ? v : Object.keys(v).sort((a,b)=>a-b).map(k=>v[k])).filter(Boolean);
+}
+function txMonth(ym, change, stamp){
+  let ok = false;
+  return db.ref("nippo/"+ym).transaction(cur=>{
+    const next = change(rowsIn(cur));
+    ok = !!next;
+    if(next) return Object.assign({}, cur||{}, {rows:next, updatedAt:stamp});
+    /* 手元にまだ何も無いときは、やめずに「空のまま」で Firebase に確かめてもらう
+       （本当は中身があれば、最新の中身でやりなおしになる） */
+    if(cur===null) return null;
+  }, undefined, false).then(res=>res.committed && ok);
+}
+/* 行の中身を、項目の並び順に関係なく比べられる文字にする（開いたあとで変わっていないかを見る） */
+function rowSig(v){
+  if(Array.isArray(v)) return "["+v.map(rowSig).join(",")+"]";
+  if(v && typeof v==="object")
+    return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+rowSig(v[k])).join(",")+"}";
+  return JSON.stringify(v);
+}
+function batchSig(rows){ return rows.map(rowSig).sort().join("\n"); }
+
+/* ================== 読み込み ================== */
+db.ref("master").on("value", snap=>{
+  const v=snap.val()||{};
+  WRAW=v.workers||{};
+  WORKERS=Object.values(WRAW);
+  JOBS=Object.values(v.jobs||{});
+  CLOSED=v.closed?Object.values(v.closed):[];
+  TEAMS={}; Object.values(v.teams||{}).forEach(t=>{ if(t&&t.name) TEAMS[t.name]=t.members||[]; });
+  /* 班の常任と、常駐先（joch）が付いた人は「自社」の名簿から隠す（「他の人を追加」からは呼べる） */
+  STATIONED=new Set(Object.keys(TEAMS).reduce((a,k)=>a.concat(TEAMS[k]),[])
+    .concat(WORKERS.filter(w=>w.joch).map(w=>w.name)));
+  ready=true;
+  if(!S.sel.length) applyTeam();
+  renderAll();
+  /* 名前がまだなら、まずそれを選んでもらう */
+  if(!ME) openMe(false);
+  else if(document.getElementById("scMe").classList.contains("on")) renderMeList();
+  markSeen();
+});
+db.ref("nippo").on("value", snap=>{
+  ALLDATA=snap.val()||{};
+  const last={}, freeRows=[], sd=new Set();
+  allRows().forEach(r=>{
+    if(r.no&&r.d&&(!last[r.no]||r.d>last[r.no])) last[r.no]=r.d;
+    /* かんたん日報（src:"joch"）の行は入れない。常駐先の名前が並んでしまうため */
+    if(!r.no&&r.j&&r.src!=="joch") freeRows.push(r);
+    if(r.d) sd.add(r.d);
+  });
+  /* 注番なしの件名：新しい日付→新しい送信時刻の順に並べ、同じ件名は1つにして上から30個 */
+  freeRows.sort((a,b)=>
+    String(b.d||"").localeCompare(String(a.d||"")) || String(b.at||"").localeCompare(String(a.at||"")));
+  const free=new Set(); freeRows.forEach(r=>free.add(r.j));
+  LASTUSED=last; FREE_NAMES=[...free].slice(0,30); SENT_DAYS=sd;
+  renderAll();
+});
+
+/* ================== 画面遷移 ================== */
+function showScreen(id){
+  SCREENS.forEach(x=>document.getElementById(x).classList.toggle("on", x===id));
+  window.scrollTo(0,0);
+}
+function goTop(){ S.flash=""; showScreen("scTop"); renderTop(); }
+function goSend(){ if(S.mode==="edit") resetInput(); S.flash=""; showScreen("scStep1"); renderAll(); }
+function goJobs(){ S.flash=""; showScreen("scJobs"); renderJobsPage(); }
+function goStep2(){
+  if(!canStep2()) return;
+  /* 前の日報から区分が3つの現場のまま来ていることがあるので、ここでも聞く */
+  if(!S.ks && !S.ksAsked && KS_KUBUN.indexOf(S.kubun)>=0){ askKs(S.kubun, goStep2); return; }
+  showScreen("scStep2"); renderAll();
+}
+/* 入力画面から戻る。直している最中なら履歴へ戻す */
+function leaveInput(){
+  if(S.mode==="edit"){ resetInput(); showScreen("scHist"); renderHist(); return; }
+  goTop();
+}
+
+/* ================== この端末の名前 ================== */
+function saveMe(n){ ME=n; try{ localStorage.setItem(ME_KEY,n); }catch(e){} markSeen(); }
+
+/* ---- だれが使いはじめたか（管理画面のメンバータブで見る） ----
+   名前がえらばれている状態で開いたら、master/seen/{名簿のキー}/nippo に
+   最後に開いた日（d）と、ホーム画面のアイコンから開いた日（icon）を書く。1日1回だけ
+   （アイコンから開いたのがその日はじめてなら、もう1回）。日報（nippo/…）と名簿には書かない。
+   確認アプリ（kakunin.html）・かんたん日報（jochu.html）にも同じ markSeen がある。直すときはそろえること */
+const SEEN_APP = "nippo";
+let seenSent = "";
+function markSeen(){
+  if(!ME) return;
+  const key = Object.keys(WRAW).find(k=>WRAW[k] && WRAW[k].name===ME);
+  if(!key) return;
+  const d = todayStr();
+  const icon = !!((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone===true);
+  const lk = "globalworks.seen."+SEEN_APP;
+  let last = {};
+  try{ last = JSON.parse(localStorage.getItem(lk)||"{}") || {}; }catch(e){ last = {}; }
+  const same = last.k===key && last.d===d;
+  if(same && (last.icon || !icon)) return;
+  const sig = key+"|"+d+"|"+icon;
+  if(seenSent===sig) return;
+  seenSent = sig;
+  const up = {d:d};
+  if(icon) up.icon = d;
+  db.ref("master/seen/"+key+"/"+SEEN_APP).update(up).then(()=>{
+    try{ localStorage.setItem(lk, JSON.stringify({k:key, d:d, icon:icon || (same && !!last.icon)})); }catch(e){}
+  }).catch(()=>{ seenSent = ""; });
+}
+function openMe(canCancel){
+  meCanCancel=!!canCancel;
+  document.getElementById("meCancel").style.display=meCanCancel?"block":"none";
+  document.getElementById("meSub").textContent=meCanCancel
+    ? "この端末を使う人を選び直します。今は「"+(ME||"未登録")+"」です。"
+    : "この端末を使う人を1回だけ登録します。次からは聞きません。あとから変えられます。";
+  showScreen("scMe"); renderMeList();
+}
+function renderMeList(){
+  const el=document.getElementById("meList");
+  if(!ready){ el.innerHTML='<div class="note" style="margin-top:0">名簿を読み込んでいます…</div>'; return; }
+  const q=(document.getElementById("meSearch").value||"").trim();
+  let html="";
+  MGROUPS.forEach(g=>{
+    const l=groupNames(g).filter(n=>!q||n.indexOf(q)>=0);
+    if(!l.length) return;
+    html+='<div class="step">'+esc(g)+'</div><div class="ngrid" style="margin-bottom:18px">'+
+      l.map(n=>'<button class="nchip'+(ME===n?" on":"")+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("")+
+      '</div>';
+  });
+  el.innerHTML=html||'<div class="note" style="margin-top:0">該当する名前がありません</div>';
+  document.querySelectorAll("#meList .nchip").forEach(b=>{
+    b.onclick=()=>{ saveMe(b.dataset.n); goTop(); };
+  });
+}
+document.getElementById("meSearch").addEventListener("input", renderMeList);
+
+/* ================== シート ================== */
+let openedSheet=null;
+function openSheet(name){
+  const map={cal:"shCal",foreman:"shForeman",job:"shJob",member:"shMember",off:"shOff",pad:"shPad",
+             close:"shClose",del:"shDel",over:"shOver",ks:"shKs",ksask:"shKsAsk"};
+  const id=map[name]; if(!id) return;
+  openedSheet=id;
+  document.getElementById(id).classList.add("on");
+  document.getElementById("bd").classList.add("on");
+  if(name==="cal") renderCal();
+  if(name==="foreman"){ foremanPartnerOpen=false; renderForemanSheet(); }   /* 開くたびに協力会社の欄はしまう */
+  if(name==="job"){ S.jobOwner=""; renderJobSheet(); }   /* 開くたびに担当のしぼり込みは外す */
+  if(name==="member") renderMemberSheet();
+  if(name==="off") renderOffSheet();
+  if(name==="ks") renderKsSheet();
+}
+function closeSheet(){
+  if(openedSheet) document.getElementById(openedSheet).classList.remove("on");
+  document.getElementById("bd").classList.remove("on");
+  openedSheet=null; S.padTarget=null; S.closeTarget=null;
+}
+
+/* ================== トップ ================== */
+function renderTop(){
+  document.getElementById("topDate").textContent=dLabel(todayStr());
+  document.getElementById("topJobsSub").textContent="注番と件名を調べる（"+openJobs().length+"件）";
+  const mb=document.getElementById("topMe");
+  mb.style.display=ME?"flex":"none";
+  document.getElementById("topMeName").textContent=ME?ME+" さん":"";
+  document.getElementById("topHistSub").textContent=ME
+    ? "直近1か月 "+ME+"さんが送った日報 "+myBatches().length+"件 ─ 直す・消す・同じ内容で送る"
+    : "先にお名前を登録してください";
+  const rows=allRows().filter(r=>!r.off).sort((a,b)=>
+    String(b.d).localeCompare(String(a.d)) || String(b.at||"").localeCompare(String(a.at||"")));
+  const el=document.getElementById("topLast");
+  if(!rows.length){ el.innerHTML=""; return; }
+  const r=rows[0];
+  const same=rows.filter(x=>x.d===r.d && (x.batch?x.batch===r.batch:jobKey(x)===jobKey(r)));
+  el.innerHTML="前回送信：" + dShort(r.d) + "<br>" +
+    (r.no?'<span class="no">'+esc(r.no)+"</span> ":"") + esc(r.j||"") + " ・ " + same.length + "人";
+}
+
+/* ================== 入力 全体 ================== */
+function renderAll(){
+  if(!ready) return;
+  renderTop(); renderDate(); renderForeman(); renderJob(); renderKubun();
+  renderMembers(); renderOff(); renderTimes(); renderPersons(); renderChecks(); renderStepBtns();
+  renderKsBar();
+  if(document.getElementById("scJobs").classList.contains("on")) renderJobsPage();
+  if(document.getElementById("scHist").classList.contains("on")) renderHist();
+  if(document.getElementById("scConfirm").classList.contains("on")) renderConfirm();
+  document.getElementById("ttStep1").textContent=S.mode==="edit"?"送った日報を直す":"日報を送る";
+}
+
+/* ---- 日付 ---- */
+function renderDate(){
+  document.getElementById("fDate").textContent=dLabel(S.date);
+  document.getElementById("fDateWarn").textContent=S.date===todayStr()?"":"今日ではありません";
+}
+
+/* ---- アプリが前に出てきたとき ----
+   ホーム画面のアプリは、閉じずに残しておくと、前の日の画面のまま出てくることがある。
+   開いていた日から日付が変わっていて、まだ入力をはじめていなければ、日付を今日にもどす。
+   入力の途中なら日付は変えない（日付の下に黄色で「今日ではありません」が出る） */
+let shownDay=todayStr();
+function notStarted(){
+  if(S.mode==="edit" || S.job || S.jobFree) return false;
+  if(totalOf(S.all) || Object.keys(S.ovr).length || S.off.length) return false;
+  if(["scStep2","scConfirm","scDone"].some(id=>document.getElementById(id).classList.contains("on"))) return false;
+  /* メンバーは、班の常任から自動で入っただけなら、まだえらんでいないことにする */
+  const a=S.sel.slice().sort().join("|"), b=(S.selAuto||[]).slice().sort().join("|");
+  return !S.sel.length || a===b;
+}
+function onResume(){
+  if(document.visibilityState==="hidden") return;
+  const t=todayStr();
+  if(t===shownDay) return;
+  shownDay=t;
+  if(S.date!==t && notStarted()){ S.date=t; S.calY=0; }
+  renderAll();
+}
+document.addEventListener("visibilitychange", onResume);
+window.addEventListener("pageshow", onResume);
+window.addEventListener("focus", onResume);
+function pickToday(){ S.date=todayStr(); closeSheet(); renderAll(); }
+function pickYesterday(){
+  const d=new Date(); d.setDate(d.getDate()-1);
+  S.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  closeSheet(); renderAll();
+}
+function calMove(n){
+  let y=S.calY, m=S.calM+n;
+  if(m<0){ m=11; y--; } if(m>11){ m=0; y++; }
+  S.calY=y; S.calM=m; renderCal();
+}
+function renderCal(){
+  const cur=new Date(S.date+"T00:00:00");
+  if(!S.calY){ S.calY=cur.getFullYear(); S.calM=cur.getMonth(); }
+  const y=S.calY, m=S.calM;
+  document.getElementById("calM").textContent=y+"年 "+(m+1)+"月";
+  const first=new Date(y,m,1).getDay();
+  const last=new Date(y,m+1,0).getDate();
+  const today=todayStr();
+  let html=WD.map((d,i)=>'<div class="wd'+(i===0?" sun":i===6?" sat":"")+'">'+d+'</div>').join("");
+  for(let i=0;i<first;i++) html+='<button class="na"></button>';
+  for(let d=1;d<=last;d++){
+    const ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const dow=new Date(y,m,d).getDay();
+    const cls=["","sun","","","","","",""][dow===0?1:0];
+    const future=ds>today;
+    html+='<button class="'+(dow===0?"sun ":"")+(SENT_DAYS.has(ds)?"sent ":"")+(S.date===ds?"on":"")+'"'+
+      (future?" disabled":"")+' data-d="'+ds+'">'+d+'</button>';
+  }
+  document.getElementById("calGrid").innerHTML=html;
+  document.querySelectorAll("#calGrid button[data-d]").forEach(b=>{
+    if(b.disabled) return;
+    b.onclick=()=>{ S.date=b.dataset.d; closeSheet(); renderAll(); };
+  });
+}
+
+/* ---- 職長 ---- */
+function renderForeman(){
+  const el=document.getElementById("fForeman"), card=document.getElementById("cForeman");
+  document.getElementById("fLeadStep").textContent=S.ks?"2 ── 監督・指揮者":"2 ── 職長名";
+  document.getElementById("fLeadNote").textContent=S.ks
+    ? "監督（1人。いない日は「監督なし」）と、指揮者（何人でも）をえらびます。えらんだ人は、メンバーに自動で入ります。"
+    : "職長でない人が送るときは空欄にできます。";
+  card.classList.toggle("ksc",S.ks);
+  if(S.ks){
+    const any=!!(S.kan||S.kanNone||S.shiki.length);
+    el.innerHTML=any
+      ? (S.kan?"監督 "+esc(S.kan):S.kanNone?"監督なし":"監督 ―")+
+        '<span class="sub2">指揮者 '+esc(S.shiki.join("・")||"―")+'</span>'
+      : "タップしてえらぶ";
+    el.className="big"+(any?"":" off");
+    card.classList.toggle("on",ksReady());
+    return;
+  }
+  el.textContent=S.foreman||"職長なし（空欄のまま送る）";
+  el.className="big"+(S.foreman?"":" off");
+  card.classList.toggle("on",!!S.foreman);
+}
+/* ②を押したとき。監督・指揮者モードなら、職長のかわりに監督・指揮者をえらぶ */
+function openLeadSheet(){ openSheet(S.ks?"ks":"foreman"); }
+/* 職長は自社の人をいつも出す。協力会社の人は「協力会社の人から選ぶ」を押すと出る
+   （ふだんの画面は今までどおりすっきり。協力会社の人が職長のときは最初から開いておく） */
+let foremanPartnerOpen=false;
+function foremanChip(n){
+  return '<button class="nchip'+(S.foreman===n?" on":"")+'" data-n="'+esc(n)+'">'+esc(n)+'</button>';
+}
+function renderForemanSheet(){
+  const self=selfNames().sort(byLen);
+  let html='<div class="lbl" style="margin-top:4px">自社</div><div class="ngrid">'+self.map(foremanChip).join("")+'</div>';
+
+  /* 協力（常駐協力 → 外注協力）を会社ごとに */
+  let partner="", partnerCount=0;
+  MGROUPS.filter(g=>g!=="自社").forEach(g=>{
+    const cos={};
+    activeWorkers().filter(w=>mGroupOf(w)===g).forEach(w=>{
+      const co=w.shozoku||"所属なし"; (cos[co]=cos[co]||[]).push(w.name);
+    });
+    Object.keys(cos).sort((a,b)=>a.localeCompare(b,"ja")).forEach(co=>{
+      const l=cos[co].sort(byLen); partnerCount+=l.length;
+      partner+='<div class="lbl">'+esc(g)+' ─ '+esc(co)+'</div><div class="ngrid">'+l.map(foremanChip).join("")+'</div>';
+    });
+  });
+  if(partnerCount){
+    if(S.foreman && self.indexOf(S.foreman)<0) foremanPartnerOpen=true;
+    html+='<button class="btn d" id="fmPartnerBtn" style="margin-top:16px">'+
+      (foremanPartnerOpen?"協力会社の人をしまう ▲":"協力会社の人から選ぶ ▼")+'</button>'+
+      (foremanPartnerOpen?partner:"");
+  }
+  document.getElementById("shForemanList").innerHTML=html;
+  const pb=document.getElementById("fmPartnerBtn");
+  if(pb) pb.onclick=()=>{ foremanPartnerOpen=!foremanPartnerOpen; renderForemanSheet(); };
+  document.querySelectorAll("#shForemanList .nchip").forEach(b=>{
+    b.onclick=()=>{
+      const prev = S.foreman;
+      const n = b.dataset.n;
+      S.foreman = n;
+      // 前の職長が「自動で入っただけ」なら外す
+      if(prev && prev!==n && S.foremanAuto && S.sel.indexOf(prev)>=0){
+        S.sel = S.sel.filter(x=>x!==prev);
+      }
+      // 新しい職長をメンバーに入れる（休みの人は入れない）
+      if(S.sel.indexOf(n)<0 && !S.off.some(o=>o.name===n)){
+        S.sel = S.sel.concat([n]);
+        S.foremanAuto = true;
+      } else {
+        S.foremanAuto = false;
+      }
+      closeSheet(); renderAll();
+    };
+  });
+}
+function clearForeman(){
+  if(S.foreman && S.foremanAuto) S.sel = S.sel.filter(x=>x!==S.foreman);
+  S.foreman=null; S.foremanAuto=false; closeSheet(); renderAll();
+}
+
+/* ================== 監督・指揮者（監督・指揮者の現場） ==================
+   この3つの現場には職長がいない。監督（1人）と指揮者（何人でも）に、人数に関係なく1日1回ずつ手当がつく。
+   監督がいない日（監督が3つの現場を見ていて、ここにはいない日）は「監督なし（指揮者だけ）」で送る。
+   監督も指揮者も0人では送れない（どちらか1人はいる）。
+   このモードで送った日報は、全員の行に kan（監督。監督なしなら空）と shiki（指揮者の名前の並び）を入れ、f（職長）は空にする。
+   職長手当（人数で数える）は f が入った行しか数えないので、このモードの日報は入らない */
+/* Firebase は並びを {0:…,1:…} の形で返すことがあるので、いつも配列にしてから使う */
+function ksList(v){
+  if(Array.isArray(v)) return v.filter(Boolean);
+  if(v && typeof v==="object") return Object.keys(v).sort().map(k=>v[k]).filter(Boolean);
+  return v ? [String(v)] : [];
+}
+/* 送った日報の行が、監督・指揮者モードのものか。監督なしの日報は kan が空なので、指揮者も見る */
+function isKsRow(r){ return !!(r && (r.kan || ksList(r.shiki).length)); }
+/* 「監督 ○○・指揮者 ○○」。いない役は出さない（監督なしなら「指揮者 ○○」だけ） */
+function ksPair(kan, shiki){
+  return [kan?"監督 "+kan:"", shiki.length?"指揮者 "+shiki.join("・"):""].filter(Boolean).join("・");
+}
+function ksNames(){ return (S.kan?[S.kan]:[]).concat(S.shiki); }
+function isKsPerson(n){ return S.ks && ksNames().indexOf(n)>=0; }
+function ksRoleOf(n){ return S.kan===n ? "監督" : "指揮者"; }
+function ksTx(){ return ksPair(S.kan, S.shiki); }
+/* 監督・指揮者がそろったか。監督をえらぶか「監督なし」を押して、だれか1人はいること */
+function ksReady(){ return !!(S.kan || (S.kanNone && S.shiki.length)); }
+/* 監督・指揮者にした人を、メンバーに自動で入れる（休みの人は入れない） */
+function ksJoin(n){
+  if(S.sel.indexOf(n)>=0 || S.off.some(o=>o.name===n)) return;
+  S.sel=S.sel.concat([n]); S.ksAuto=S.ksAuto.concat([n]);
+}
+/* 監督・指揮者から外した人が「自動で入っただけ」なら、メンバーからも外す */
+function ksLeave(n){
+  if(ksNames().indexOf(n)>=0 || S.ksAuto.indexOf(n)<0) return;
+  S.sel=S.sel.filter(x=>x!==n); S.ksAuto=S.ksAuto.filter(x=>x!==n);
+}
+function enterKs(){
+  /* 職長が自動で入っていただけなら外す */
+  if(S.foreman && S.foremanAuto) S.sel=S.sel.filter(x=>x!==S.foreman);
+  S.foreman=null; S.foremanAuto=false;
+  S.ks=true; S.kan=null; S.kanNone=false; S.shiki=[]; S.ksAuto=[]; S.ksAll=false;
+  /* 区分は3つの中からえらび直してもらう（3つのどれかなら、そのまま残す） */
+  if(KS_KUBUN.indexOf(S.kubun)<0) S.kubun="";
+  closeSheet(); renderAll(); openSheet("ks");
+}
+function exitKs(){
+  if((S.kan||S.shiki.length) &&
+     !confirm("ふつうの（職長の）日報に戻します。えらんだ監督・指揮者は外れます。")) return;
+  S.sel=S.sel.filter(n=>S.ksAuto.indexOf(n)<0);
+  S.ks=false; S.kan=null; S.kanNone=false; S.shiki=[]; S.ksAuto=[]; S.ksAll=false;
+  S.ksAsked=true;   /* 自分でふつうに戻したので、もう聞かない */
+  if(!S.kubun) S.kubun="現場";
+  showScreen("scStep1"); renderAll();
+}
+function renderKsBar(){
+  document.querySelectorAll(".ksbar").forEach(el=>{
+    el.classList.toggle("on",S.ks);
+    el.innerHTML=S.ks?'<span>監督・指揮者モード</span><button onclick="exitKs()">ふつうに戻す</button>':"";
+  });
+}
+/* えらべる人。○（監督になれる／指揮者になれる）が付いた人だけ。「ほかの人も出す」なら全員。
+   今その役にえらんでいる人は、○が無くてもいつも出す（指揮者は何人でもえらべるので、
+   もう片方の役の欄にまでは足さない。足すと監督の欄が、押せない名前でいっぱいになる） */
+function ksPool(flag){
+  const act=activeWorkers();
+  const names=(S.ksAll ? act : act.filter(w=>w[flag])).map(w=>w.name);
+  (flag==="kantoku" ? (S.kan?[S.kan]:[]) : S.shiki).forEach(n=>{ if(names.indexOf(n)<0) names.push(n); });
+  return [...new Set(names)].sort(byLen);
+}
+function renderKsSheet(){
+  const chip=(n,role)=>{
+    const on   = role==="kan" ? S.kan===n : S.shiki.indexOf(n)>=0;
+    const other= role==="kan" ? S.shiki.indexOf(n)>=0 : S.kan===n;   /* もう片方の役になっている */
+    return '<button class="nchip'+(on?" on":"")+'" data-r="'+role+'" data-n="'+esc(n)+'"'+
+      (other?" disabled":"")+'>'+esc(n)+'</button>';
+  };
+  const grid=(names,role,flagTx)=>names.length
+    ? '<div class="ngrid">'+names.map(n=>chip(n,role)).join("")+'</div>'
+    : '<div class="note" style="margin-top:0">'+flagTx+'の○が付いた人がいません。'+
+      '下の「ほかの人も出す（全員）」からえらんでください。</div>';
+  document.getElementById("ksList").innerHTML=
+    '<div class="lbl" style="margin-top:4px">監督（1人）'+
+      (S.kan?'　<span class="ksnow">'+esc(S.kan)+'</span>':S.kanNone?'　<span class="ksnow">監督なし</span>':'')+'</div>'+
+    grid(ksPool("kantoku"),"kan","監督")+
+    '<button class="nchip kannone'+(S.kanNone?" on":"")+'" id="ksKanNone">監督なし（指揮者だけ）</button>'+
+    '<div class="lbl">指揮者（何人でも）'+
+      (S.shiki.length?'　<span class="ksnow">'+S.shiki.map(esc).join("・")+'</span>':'')+'</div>'+
+    grid(ksPool("shikisha"),"shiki","指揮者")+
+    '<div class="note">同じ人を監督と指揮者の両方にはできません。'+
+      '監督がいない日は「監督なし（指揮者だけ）」を押して、指揮者を1人以上えらんでください。'+
+      'えらんだ人は、メンバーに自動で入ります。</div>';
+  document.getElementById("ksAllBtn").textContent=S.ksAll?"○が付いた人だけにもどす":"ほかの人も出す（全員）";
+  document.querySelectorAll("#ksList .nchip[data-r]").forEach(b=>{
+    b.onclick=()=>{
+      const n=b.dataset.n;
+      if(b.dataset.r==="kan"){
+        const prev=S.kan;
+        S.kan=(prev===n)?null:n;
+        if(S.kan) S.kanNone=false;   /* 監督をえらんだら「監督なし」は消す */
+        if(prev) ksLeave(prev);
+        if(S.kan) ksJoin(S.kan);
+      } else if(S.shiki.indexOf(n)>=0){
+        S.shiki=S.shiki.filter(x=>x!==n); ksLeave(n);
+      } else {
+        S.shiki=S.shiki.concat([n]); ksJoin(n);
+      }
+      renderKsSheet(); renderAll();
+    };
+  });
+  /* 「監督なし」を押したら、えらんでいた監督は外す（もう一度押すと取り消し） */
+  document.getElementById("ksKanNone").onclick=()=>{
+    S.kanNone=!S.kanNone;
+    if(S.kanNone && S.kan){ const prev=S.kan; S.kan=null; ksLeave(prev); }
+    renderKsSheet(); renderAll();
+  };
+}
+function toggleKsAll(){ S.ksAll=!S.ksAll; renderKsSheet(); }
+/* ふつうのモードのまま3つの現場をえらんだとき、押し忘れでないか聞く。
+   then＝「このまま職長で送る」のあとに続けること（時間の入力へ進むときなど） */
+let ksAskThen=null;
+function askKs(k, then){
+  ksAskThen=then||null;
+  document.getElementById("ksAskTx").textContent=
+    "「"+k+"」は、ふつうは職長ではなく、監督・指揮者で送る現場です。";
+  openSheet("ksask");
+}
+function ksAskYes(){ ksAskThen=null; enterKs(); }
+function ksAskNo(){
+  S.ksAsked=true; closeSheet();
+  const t=ksAskThen; ksAskThen=null;
+  if(t) t();
+}
+
+/* ---- 工事 ---- */
+function renderJob(){
+  const j=JOBS.find(x=>x.no===S.job);
+  document.getElementById("fJobNo").textContent=S.job||"注番なし";
+  document.getElementById("fJobNo").className="no"+(S.job?"":" none");
+  document.getElementById("fJobNm").textContent=j?j.name:(S.jobFree||"");
+  document.getElementById("cJob").classList.toggle("on",!!(S.job||S.jobFree));
+  document.getElementById("fJobWarn").textContent=jobClosedNow()
+    ? "この工事（"+S.job+"）は閉じています。上をタップして、工事を選び直してください。" : "";
+}
+/* 新しく送るのに、閉じた工事（または注番一覧にない工事）が入っているか。
+   「同じ内容で送る」で前の日報を読みこんだときに起きる。選び直すまで先へは進めない（直すときは別） */
+function jobClosedNow(){
+  return S.mode!=="edit" && !!S.job && !openJobs().some(j=>j.no===S.job);
+}
+function renderJobSheet(){
+  const tabs=[{k:"fixed",l:"常設"},{k:"no",l:"注番あり"},{k:"free",l:"注番なし"},{k:"new",l:"新しい件名"}];
+  document.getElementById("jobTabs").innerHTML=tabs.map(t=>
+    '<button class="chip sm'+(S.jobTab===t.k?" on":"")+'" data-k="'+t.k+'">'+t.l+'</button>').join("");
+  document.querySelectorAll("#jobTabs .chip").forEach(b=>{
+    b.onclick=()=>{ S.jobTab=b.dataset.k; S.jobOwner=""; renderJobSheet(); };
+  });
+  const showList=(S.jobTab==="fixed"||S.jobTab==="no");
+
+  /* 担当でしぼる。工事一覧・注番管理と同じ見た目、同じ並び（件数の多い順） */
+  document.getElementById("jobOwnWrap").style.display=showList?"block":"none";
+  const base=openJobs().filter(j=>S.jobTab==="fixed"?!!j.fixed:!j.fixed);
+  const oc={};
+  base.forEach(j=>{ if(j.owner) oc[j.owner]=(oc[j.owner]||0)+1; });
+  const owners=Object.keys(oc).sort((a,b)=>(oc[b]-oc[a])||a.localeCompare(b,"ja"));
+  document.getElementById("jobOwners").innerHTML=
+    '<button class="chip sm'+(S.jobOwner?"":" on")+'" data-o="">すべて<span class="n">'+base.length+'</span></button>'+
+    owners.map(o=>'<button class="chip sm'+(S.jobOwner===o?" on":"")+'" data-o="'+esc(o)+'">'+
+      esc(o)+'<span class="n">'+oc[o]+'</span></button>').join("");
+  document.querySelectorAll("#jobOwners .chip").forEach(b=>{
+    b.onclick=()=>{ S.jobOwner=b.dataset.o; renderJobSheet(); };
+  });
+  document.getElementById("jtNo").style.display=showList?"block":"none";
+  document.getElementById("jtFree").style.display=S.jobTab==="free"?"block":"none";
+  document.getElementById("jtNew").style.display=S.jobTab==="new"?"block":"none";
+  document.getElementById("jobListLbl").textContent=S.jobTab==="fixed"?"年間を通して使う注番":"最近使った工事";
+
+  const q=(document.getElementById("jobSearch").value||"").trim();
+  const list=base
+    .filter(j=>!S.jobOwner||(j.owner||"")===S.jobOwner)
+    .filter(j=>!q||(j.no+" "+j.name).indexOf(q)>=0)
+    .sort((a,b)=>{
+      if(S.jobTab==="fixed") return String(a.no).localeCompare(String(b.no));
+      const da=daysAgo(LASTUSED[a.no]), dbv=daysAgo(LASTUSED[b.no]);
+      if(da===null&&dbv===null) return String(a.no).localeCompare(String(b.no));
+      if(da===null) return 1; if(dbv===null) return -1;
+      return da-dbv;
+    });
+  document.getElementById("jobList").innerHTML=list.length?list.map(j=>{
+    const al=jobAlert(j), on=S.job===j.no;
+    const col=al==="red"?"var(--mag-d)":al==="amber"?"var(--amber)":"";
+    const tm=termTx(j);
+    return '<button class="job'+(on?" on":"")+'" data-no="'+esc(j.no)+'">'+
+      '<div class="no"'+(col?' style="color:'+col+'"':'')+'>'+esc(j.no)+'</div>'+
+      '<div class="nm">'+esc(j.name)+'</div>'+
+      (j.fixed?'<div class="badge">常設</div>':'')+
+      (al?'<div class="badge" style="background:'+(al==="red"?"var(--mag-bg)":"var(--amber-bg)")+
+          ';color:'+col+'">'+esc(alertTx(j))+'</div>':'')+
+      '<div class="mt">担当 '+esc(j.owner||"―")+' ／ '+agoLabel(daysAgo(LASTUSED[j.no]))+
+        (tm?' ／ '+esc(tm):'')+'</div></button>';
+  }).join(""):'<div class="note">該当する工事がありません</div>';
+  document.querySelectorAll("#jobList .job").forEach(b=>{
+    b.onclick=()=>{ S.job=b.dataset.no; S.jobFree=null; closeSheet(); renderAll(); };
+  });
+
+  document.getElementById("freeList").innerHTML=FREE_NAMES.length?
+    FREE_NAMES.map(n=>'<button class="job'+(S.jobFree===n?" on":"")+'" data-n="'+esc(n)+'">'+
+      '<div class="nm">'+esc(n)+'</div></button>').join("")
+    :'<div class="note">まだ履歴がありません。「新しい件名」から入力してください。</div>';
+  document.querySelectorAll("#freeList .job").forEach(b=>{
+    b.onclick=()=>{ S.jobFree=b.dataset.n; S.job=null; closeSheet(); renderAll(); };
+  });
+}
+document.getElementById("jobSearch").addEventListener("input", renderJobSheet);
+function commitNewJob(){
+  const t=(document.getElementById("newJobName").value||"").trim(); if(!t) return;
+  S.jobFree=t; S.job=null;
+  document.getElementById("newJobName").value="";
+  closeSheet(); renderAll();
+}
+
+/* ---- 区分 ---- */
+function renderKubun(){
+  /* 監督・指揮者モードでは、3つの現場だけ出す */
+  document.getElementById("fKubun").innerHTML=(S.ks?KS_KUBUN:KUBUN).map(k=>
+    '<button class="chip'+(S.kubun===k?" on":"")+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join("");
+  document.querySelectorAll("#fKubun .chip").forEach(b=>{
+    b.onclick=()=>{
+      S.kubun=b.dataset.k;
+      S.mgOpen["自社"]=true;   /* どの区分でも自社は開いた状態 */
+      /* 直しているときは、区分を直してもメンバーを入れ替えない */
+      if(S.mode!=="edit") applyTeam();
+      renderAll();
+      /* ふつうのモードのまま3つの現場をえらんだら、押し忘れでないか聞く */
+      if(!S.ks && !S.ksAsked && KS_KUBUN.indexOf(S.kubun)>=0) askKs(S.kubun);
+    };
+  });
+}
+function applyTeam(){
+  const t=TEAMS[S.kubun];
+  if(t&&t.length){
+    S.sel=t.filter(n=>!S.off.some(o=>o.name===n));
+    // 職長が自動で入っていたなら、班を切り替えても残す
+    if(S.foreman && S.foremanAuto && S.sel.indexOf(S.foreman)<0
+       && !S.off.some(o=>o.name===S.foreman)){
+      S.sel=S.sel.concat([S.foreman]);
+    }
+    // 監督・指揮者も、班を切り替えても残す
+    if(S.ks) ksNames().forEach(n=>{
+      if(S.sel.indexOf(n)<0 && !S.off.some(o=>o.name===n)) S.sel=S.sel.concat([n]);
+    });
+    S.selAuto=S.sel.slice();
+  }
+}
+
+/* ---- メンバー ---- */
+/* 「自社」グループに出す名前。区分に班があればその常任メンバー、
+   なければ常駐を除いた自社。選んだ人・休みの人は必ず出す。 */
+function rosterNames(){
+  const t=TEAMS[S.kubun];
+  const base=(t&&t.length)?t.slice():selfNames().filter(n=>!STATIONED.has(n));
+  const extra=selfNames().filter(n=>S.sel.indexOf(n)>=0||S.off.some(o=>o.name===n));
+  return [...new Set(base.concat(extra))].sort(byLen);
+}
+/* グループごとに出す名前 */
+function namesForGroup(g){
+  if(g==="自社") return rosterNames();
+  const all=groupNames(g);
+  const guests=(g==="常駐協力") ? S.guests : [];
+  return [...new Set(all.concat(guests))].sort(byLen);
+}
+function selCountIn(g){
+  return S.sel.filter(n=>{
+    const gg=groupOfName(n);
+    return gg===g || (g==="常駐協力" && gg==="応援");
+  }).length;
+}
+function chipHtml(n){
+  const isOff=S.off.some(o=>o.name===n), on=S.sel.indexOf(n)>=0;
+  return '<button class="nchip'+(isOff?" rest":on?" on":"")+'" data-n="'+esc(n)+'">'+
+    esc(n)+(isOff?"・休":"")+'</button>';
+}
+function renderMembers(){
+  /* 3つの開閉ボタン */
+  document.getElementById("fMGroups").innerHTML=MGROUPS.map(g=>{
+    const c=selCountIn(g), n=namesForGroup(g).length;
+    return '<button class="mgtab'+(S.mgOpen[g]?" open":"")+'" data-g="'+esc(g)+'">'+
+      '<span class="g">'+esc(g)+'</span>'+
+      '<span class="c'+(c?" has":"")+'">'+(c?c+"人選択中":(n?n+"人":"名簿なし"))+'</span></button>';
+  }).join("");
+  document.querySelectorAll("#fMGroups .mgtab").forEach(b=>{
+    b.onclick=()=>{ const g=b.dataset.g; S.mgOpen[g]=!S.mgOpen[g]; renderMembers(); };
+  });
+
+  /* 開いているグループだけ名前を出す */
+  let html="";
+  MGROUPS.forEach(g=>{
+    const names=namesForGroup(g);
+    const picked=S.sel.filter(n=>{
+      const gg=groupOfName(n);
+      return gg===g || (g==="常駐協力" && gg==="応援");
+    });
+    if(!S.mgOpen[g]){
+      /* 閉じていても、選んでいる人は名前で分かるようにする */
+      if(picked.length) html+='<div class="mgpick">'+esc(g)+'：'+picked.map(esc).join("・")+'</div>';
+      return;
+    }
+    html+='<div class="mgsec"><div class="lbl2">'+esc(g)+'</div>';
+    if(!names.length){
+      html+='<div class="note" style="margin-top:0">'+
+        (g==="外注協力"
+          ? "外注協力の名簿はまだ登録されていません。名簿が届いたら事務所が登録します。"
+          : "この区分に出す名前がありません。")+'</div>';
+    } else {
+      html+='<div class="ngrid">'+names.map(chipHtml).join("")+'</div>';
+    }
+    html+='</div>';
+  });
+  document.getElementById("fMembersWrap").innerHTML=html;
+  document.querySelectorAll("#fMembersWrap .nchip").forEach(b=>{
+    b.onclick=()=>{ toggleSel(b.dataset.n); renderAll(); };
+  });
+
+  document.getElementById("fSelN").textContent=S.sel.length?"（"+S.sel.length+"人）":"";
+  const t=TEAMS[S.kubun];
+  document.getElementById("fRosterNote").textContent=(t&&t.length)
+    ? S.kubun+"の常任メンバーを「自社」に出しています。ここに出ていない人は「他の人を追加」から。"
+    : "工場・設計・緑化の常任メンバーは隠しています。「他の人を追加」から呼べます。";
+}
+/* 監督・指揮者はメンバーから外したり、休みにしたりできない（えらび直してもらう） */
+function ksLocked(n){
+  if(!isKsPerson(n)) return false;
+  alert(n+"さんは"+ksRoleOf(n)+"なので、メンバーから外せません。外すときは、監督・指揮者をえらび直してください。");
+  return true;
+}
+function toggleSel(n){
+  if(S.sel.indexOf(n)>=0 && ksLocked(n)) return;
+  if(S.sel.indexOf(n)>=0){
+    S.sel=S.sel.filter(x=>x!==n);
+    if(n===S.foreman) S.foremanAuto=false;   // 職長を手で外した＝事務所作業など
+  } else {
+    S.sel=S.sel.concat([n]); S.off=S.off.filter(o=>o.name!==n);
+  }
+}
+function renderMemberSheet(){
+  const q=(document.getElementById("memberSearch").value||"").trim();
+  const hit=n=>!q||n.indexOf(q)>=0;
+  let html="";
+  MGROUPS.forEach(g=>{
+    if(g==="自社"){
+      const l=selfNames().filter(hit).sort(byLen);
+      if(!l.length) return;
+      html+='<div class="lbl">自社</div><div class="ngrid">'+
+        l.map(n=>'<button class="nchip'+(S.sel.indexOf(n)>=0?" on":"")+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>';
+      return;
+    }
+    /* 協力は会社ごとに */
+    const cos={};
+    activeWorkers().filter(w=>mGroupOf(w)===g).forEach(w=>{ (cos[w.shozoku||"所属なし"]=cos[w.shozoku||"所属なし"]||[]).push(w.name); });
+    const keys=Object.keys(cos).sort((a,b)=>a.localeCompare(b,"ja"));
+    if(!keys.length){
+      if(!q) html+='<div class="lbl">'+esc(g)+'</div><div class="note" style="margin-top:0">'+
+        (g==="外注協力"?"名簿はまだ登録されていません。":"登録がありません。")+'</div>';
+      return;
+    }
+    let inner="";
+    keys.forEach(co=>{
+      const l=cos[co].filter(hit).sort(byLen);
+      if(!l.length) return;
+      inner+='<div class="lbl">'+esc(g)+' ─ '+esc(co)+'</div><div class="ngrid">'+
+        l.map(n=>'<button class="nchip'+(S.sel.indexOf(n)>=0?" on":"")+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>';
+    });
+    html+=inner;
+  });
+  document.getElementById("memberAll").innerHTML=html||'<div class="note">該当する名前がありません</div>';
+  document.querySelectorAll("#memberAll .nchip").forEach(b=>{
+    b.onclick=()=>{ toggleSel(b.dataset.n); renderMemberSheet(); renderAll(); };
+  });
+  document.getElementById("guestList").innerHTML=S.guests.map(n=>
+    '<button class="chip sm'+(S.sel.indexOf(n)>=0?" on":"")+'" data-n="'+esc(n)+'">'+esc(n)+' ×</button>').join("");
+  document.querySelectorAll("#guestList .chip").forEach(b=>{
+    b.onclick=()=>{ const n=b.dataset.n;
+      S.guests=S.guests.filter(x=>x!==n); S.sel=S.sel.filter(x=>x!==n);
+      renderMemberSheet(); renderAll(); };
+  });
+}
+document.getElementById("memberSearch").addEventListener("input", renderMemberSheet);
+function addGuest(){
+  const t=(document.getElementById("guestName").value||"").trim();
+  if(!t||S.guests.indexOf(t)>=0) return;
+  S.guests.push(t); S.sel.push(t);
+  document.getElementById("guestName").value="";
+  renderMemberSheet(); renderAll();
+}
+
+/* ---- 休み ---- */
+function renderOff(){
+  const txt=S.off.length?S.off.map(o=>o.name+"（"+o.reason+"）").join("・"):"なし";
+  document.getElementById("fOff").textContent=txt;
+  document.getElementById("fOff").className="big"+(S.off.length?"":" off");
+  document.getElementById("cOff").classList.toggle("on",S.off.length>0);
+}
+/* 休みの候補もメンバーと同じ3グループで出す（応援は「常駐協力」に入れる） */
+function inOffGroup(n,g){
+  const gg=groupOfName(n);
+  return gg===g || (g==="常駐協力" && gg==="応援");
+}
+function offNamesForGroup(g){
+  if(g==="自社") return selfNames().sort(byLen);
+  const all=groupNames(g);
+  const guests=(g==="常駐協力") ? S.guests : [];
+  return [...new Set(all.concat(guests))].sort(byLen);
+}
+function offCountIn(g){ return S.off.filter(o=>inOffGroup(o.name,g)).length; }
+function renderOffSheet(){
+  document.getElementById("offSelected").innerHTML=S.off.map(o=>
+    '<div class="offitem"><div class="hd"><span class="nm">'+esc(o.name)+'</span>'+
+    '<button class="chip sm" data-rm="'+esc(o.name)+'">外す</button></div><div class="rs">'+
+    OFF_REASONS.map(r=>'<button class="chip'+(o.reason===r?" on":"")+'" data-n="'+esc(o.name)+'" data-r="'+esc(r)+'">'+r+'</button>').join("")+
+    '</div></div>').join("");
+  document.querySelectorAll("#offSelected [data-rm]").forEach(b=>{
+    b.onclick=()=>{ S.off=S.off.filter(o=>o.name!==b.dataset.rm); renderOffSheet(); renderAll(); };
+  });
+  document.querySelectorAll("#offSelected [data-r]").forEach(b=>{
+    b.onclick=()=>{ S.off=S.off.map(o=>o.name===b.dataset.n?{name:o.name,reason:b.dataset.r}:o);
+      renderOffSheet(); renderAll(); };
+  });
+  /* 3つの開閉ボタン（⑤メンバーと同じ見た目・同じ操作） */
+  document.getElementById("offMGroups").innerHTML=MGROUPS.map(g=>{
+    const c=offCountIn(g), n=offNamesForGroup(g).length;
+    return '<button class="mgtab'+(S.offMgOpen[g]?" open":"")+'" data-g="'+esc(g)+'">'+
+      '<span class="g">'+esc(g)+'</span>'+
+      '<span class="c'+(c?" has":"")+'">'+(c?c+"人休み":(n?n+"人":"名簿なし"))+'</span></button>';
+  }).join("");
+  document.querySelectorAll("#offMGroups .mgtab").forEach(b=>{
+    b.onclick=()=>{ const g=b.dataset.g; S.offMgOpen[g]=!S.offMgOpen[g]; renderOffSheet(); };
+  });
+
+  /* 開いているグループだけ名前を出す */
+  let html="";
+  MGROUPS.forEach(g=>{
+    const names=offNamesForGroup(g);
+    const picked=S.off.filter(o=>inOffGroup(o.name,g)).map(o=>o.name);
+    if(!S.offMgOpen[g]){
+      /* 閉じていても、休みの人は名前で分かるようにする */
+      if(picked.length) html+='<div class="mgpick">'+esc(g)+'：'+picked.map(esc).join("・")+'</div>';
+      return;
+    }
+    html+='<div class="mgsec"><div class="lbl2">'+esc(g)+'</div>';
+    if(!names.length){
+      html+='<div class="note" style="margin-top:0">'+
+        (g==="外注協力"
+          ? "外注協力の名簿はまだ登録されていません。名簿が届いたら事務所が登録します。"
+          : "この区分に出す名前がありません。")+'</div>';
+    } else {
+      html+='<div class="ngrid">'+names.map(n=>{
+        const on=S.off.some(o=>o.name===n);
+        return '<button class="nchip'+(on?" on":"")+'" data-n="'+esc(n)+'">'+esc(n)+'</button>';
+      }).join("")+'</div>';
+    }
+    html+='</div>';
+  });
+  document.getElementById("offCandidates").innerHTML=html;
+  document.querySelectorAll("#offCandidates .nchip").forEach(b=>{
+    b.onclick=()=>{ const n=b.dataset.n;
+      if(S.off.some(o=>o.name===n)) S.off=S.off.filter(o=>o.name!==n);
+      else if(ksLocked(n)) return;
+      else { S.off.push({name:n,reason:"休み"}); S.sel=S.sel.filter(x=>x!==n);
+             if(n===S.foreman) S.foremanAuto=false; }
+      renderOffSheet(); renderAll(); };
+  });
+}
+
+/* ---- 時間 ---- */
+function renderTimes(){
+  document.getElementById("fAllRows").innerHTML=MAIN_KINDS.map(k=>
+    '<button class="row'+(S.all[k]?" on":"")+'" data-k="'+esc(k)+'"><span>'+esc(k)+'</span>'+
+    '<span class="v'+(S.all[k]?"":" z")+'">'+fmt(S.all[k])+'</span></button>').join("");
+  document.querySelectorAll("#fAllRows .row").forEach(b=>b.onclick=()=>openPad("all",b.dataset.k));
+  document.getElementById("fMoreBtn").textContent=S.more
+    ? "− その他の時間を閉じる" : "＋ その他の時間（休日・移動・早出・深夜・突発）";
+  document.getElementById("fMoreRows").innerHTML=S.more?MORE_KINDS.map(k=>
+    '<button class="row'+(S.all[k]?" on":"")+'" data-k="'+esc(k)+'"><span>'+esc(k)+'</span>'+
+    '<span class="v'+(S.all[k]?"":" z")+'">'+fmt(S.all[k])+'</span></button>').join(""):"";
+  document.querySelectorAll("#fMoreRows .row").forEach(b=>b.onclick=()=>openPad("all",b.dataset.k));
+}
+function toggleMore(){ S.more=!S.more; renderTimes(); }
+
+function renderPersons(){
+  document.getElementById("fIndN").textContent="（"+S.sel.length+"人）";
+  if(!S.sel.length){
+    document.getElementById("fPersonRows").innerHTML='<div class="note">メンバーを選ぶと、ここに出ます。</div>';
+    return;
+  }
+  document.getElementById("fPersonRows").innerHTML=S.sel.map(n=>{
+    const ed=hasOwn(n);
+    return '<button class="prow'+(ed?" ed":"")+'" data-n="'+esc(n)+'">'+
+      '<div class="t1"><span class="nm">'+esc(n)+(ed?'<em>個別</em>':'')+'</span>'+
+      '<span class="tt">'+f1(netFor(n))+'</span></div>'+
+      '<div class="brk">'+brkFor(n)+'</div>'+
+      '<div class="tap">タップして直す</div></button>';
+  }).join("");
+  document.querySelectorAll("#fPersonRows .prow").forEach(b=>{
+    b.onclick=()=>openPad(b.dataset.n, MAIN_KINDS.filter(k=>S.all[k])[0]||"平日現場");
+  });
+}
+
+function renderChecks(){
+  document.getElementById("fChecks").innerHTML=CHECKS.map(k=>
+    '<button class="row'+(S.checks[k]?" on":"")+'" data-k="'+esc(k)+'"><span>'+esc(k)+'</span>'+
+    '<span class="v'+(S.checks[k]?"":" z")+'">'+(S.checks[k]?"〇":"−")+'</span></button>').join("");
+  document.querySelectorAll("#fChecks .row").forEach(b=>{
+    b.onclick=()=>{ S.checks[b.dataset.k]=!S.checks[b.dataset.k]; renderAll(); };
+  });
+  const m=S.sel.filter(n=>minusFor(n)>0);
+  document.getElementById("fChecksNote").innerHTML=
+    "出張・夜勤は、この送信のメンバー全員に付きます。"+
+    "<br>遅刻・早退は上の「個別」から、その人だけに入れてください。"+
+    (m.length?"<br>今つけている人："+m.map(n=>esc(n)+" −"+f1(minusFor(n))).join("・"):"");
+}
+
+function renderStepBtns(){
+  document.getElementById("btnToTime").disabled=!canStep2();
+  /* 監督・指揮者モードで、まだ足りないもの。監督は、えらぶか「監督なし」を押す。
+     監督なしなら指揮者が1人はいる */
+  const miss=!S.ks?[]:[
+    !S.kan&&!S.kanNone&&(S.shiki.length?"監督（いない日は「監督なし」）":"監督・指揮者"),
+    S.kanNone&&!S.shiki.length&&"指揮者（監督なしのときは1人はいります）",
+    KS_KUBUN.indexOf(S.kubun)<0&&"区分（"+KS_KUBUN.join("・")+"）"].filter(Boolean);
+  document.getElementById("fStepHint").textContent=miss.length?miss.join("・")+"をえらんでください":"";
+  const g=S.sel.reduce((a,n)=>a+totalOf(hoursFor(n)),0);
+  document.getElementById("fSum").textContent="合計 "+f1(g)+"時間・"+S.sel.length+"人";
+}
+function canStep2(){
+  /* 監督・指揮者モードは、監督・指揮者（ksReady）と3つの現場のどれか、がそろってから */
+  if(S.ks && !(ksReady() && KS_KUBUN.indexOf(S.kubun)>=0)) return false;
+  if(jobClosedNow()) return false;
+  return !!((S.job||S.jobFree) && (S.sel.length || (S.mode==="edit" && S.off.length)));
+}
+function canSend(){
+  if(S.mode==="edit")
+    return canStep2() && (!S.sel.length || S.sel.some(n=>totalOf(hoursFor(n))>0));
+  return canStep2() && totalOf(S.all)>0;
+}
+
+/* ---- テンキー ---- */
+function openPad(who,kind){
+  S.padTarget={who,kind};
+  const isPerson=(who!=="all");
+  const isMinus=(kind==="遅刻"||kind==="早退");
+  let cur;
+  if(who==="all") cur=S.all[kind]||0;
+  else if(kind==="遅刻") cur=lateFor(who);
+  else if(kind==="早退") cur=earlyFor(who);
+  else cur=hoursFor(who)[kind]||0;
+  S.pad=cur?cur.toFixed(1):"0";
+  document.getElementById("padTitle").textContent=
+    (who==="all"?"全員分":who)+" ─ "+kind+(isMinus?"（引く時間）":"");
+  /* 個別は、その他の時間を開いていた種類なら最初から開いておく */
+  if(isPerson && MORE_KINDS.indexOf(kind)>=0) S.padMore=true;
+  renderPadKinds();
+  document.getElementById("padReset").style.display=(isPerson&&hasOwn(who))?"block":"none";
+  renderPad(); openSheet("pad");
+}
+/* テンキーの「時間の種類」ボタン。
+   個別は 全員分と同じ11種類＋遅刻・早退。よく使う4つを先に出して、
+   残りは「その他の時間」で開く。遅刻・早退は色を分けて、いつも見える位置に置く。 */
+function renderPadKinds(){
+  const t=S.padTarget; if(!t) return;
+  const who=t.who, kind=t.kind;
+  const box=document.getElementById("padKinds");
+  const moreBtn=document.getElementById("padMoreBtn");
+  const moreBox=document.getElementById("padMoreKinds");
+  moreBtn.style.display="none"; moreBox.style.display="none"; moreBox.innerHTML="";
+  box.style.display="flex";
+  if(who==="all"){
+    /* 全員分は今までどおり。その他の時間は前の画面で開け閉めする */
+    padChips(box, MORE_KINDS.indexOf(kind)>=0?MORE_KINDS:MAIN_KINDS, who, kind);
+    return;
+  }
+  padChips(box, MAIN_KINDS.concat(MINUS_KINDS), who, kind);
+  const h=hoursFor(who), set=MORE_KINDS.filter(k=>h[k]);
+  moreBtn.style.display="block";
+  moreBtn.textContent = S.padMore ? "− その他の時間を閉じる"
+    : (set.length ? "＋ その他の時間（"+set.map(k=>k+" "+f1(h[k])).join("／")+"）"
+                  : "＋ その他の時間（休日・移動・早出・深夜・突発）");
+  if(S.padMore){ moreBox.style.display="flex"; padChips(moreBox, MORE_KINDS, who, kind); }
+}
+function padChips(box,kinds,who,kind){
+  box.innerHTML=kinds.map(k=>
+    '<button class="chip sm'+(k===kind?" on":"")+(MINUS_KINDS.indexOf(k)>=0?" mn":"")+
+    '" data-k="'+esc(k)+'">'+esc(k)+'</button>').join("");
+  box.querySelectorAll(".chip").forEach(b=>b.onclick=()=>openPad(who,b.dataset.k));
+}
+/* 入力中の数字は消さずに、その他の時間だけ開け閉めする */
+function togglePadMore(){ S.padMore=!S.padMore; renderPadKinds(); }
+function renderPad(){
+  document.getElementById("padVal").textContent=S.pad;
+  document.getElementById("padQuick").innerHTML=["0.5","1.0","1.5","2.0","8.0"].map(v=>
+    '<button class="chip sm'+(S.pad===v?" on":"")+'" data-v="'+v+'" style="flex:1;justify-content:center;text-align:center">'+v+'</button>').join("");
+  document.querySelectorAll("#padQuick .chip").forEach(b=>b.onclick=()=>{ S.pad=b.dataset.v; renderPad(); });
+  document.getElementById("padKeys").innerHTML=["1","2","3","4","5","6","7","8","9",".","0","←"].map(k=>
+    '<button class="'+(k==="←"?"bs":"")+'" data-k="'+k+'">'+k+'</button>').join("");
+  document.querySelectorAll("#padKeys button").forEach(b=>{
+    b.onclick=()=>{ const k=b.dataset.k;
+      S.pad=k==="←"?(S.pad.slice(0,-1)||"0"):(S.pad==="0"&&k!=="."?k:S.pad+k);
+      renderPad(); };
+  });
+}
+function applyPad(){
+  const t=S.padTarget; if(!t){ closeSheet(); return; }
+  const v=Math.max(0,Math.min(24,parseFloat(S.pad)||0));
+  if(t.who==="all") S.all[t.kind]=v;
+  else if(t.kind==="遅刻"){ if(v) S.late[t.who]=v; else delete S.late[t.who]; }
+  else if(t.kind==="早退"){ if(v) S.early[t.who]=v; else delete S.early[t.who]; }
+  else { const base=S.ovr[t.who]||Object.assign({},S.all); base[t.kind]=v; S.ovr[t.who]=base; }
+  closeSheet(); renderAll();
+}
+/* その人の個別（時間の上書き・遅刻・早退）をぜんぶ消して、全員分と同じにする */
+function resetPerson(){
+  const t=S.padTarget; if(!t) return;
+  delete S.ovr[t.who]; delete S.late[t.who]; delete S.early[t.who];
+  closeSheet(); renderAll();
+}
+
+/* ================== 確認 ================== */
+function goConfirm(){
+  if(!canSend()) return;
+  renderConfirm();
+  showScreen("scConfirm");
+}
+/* 確認画面の中身を描く（カレンダーで日付を変えたときなども、ここで描き直す） */
+function renderConfirm(){
+  const jobName=S.job?(JOBS.find(j=>j.no===S.job)||{}).name:S.jobFree;
+  document.getElementById("cfmDate").textContent=dLabel(S.date);
+  const chk=CHECKS.filter(k=>S.checks[k]).join("・")||"なし";
+  const mn=S.sel.filter(n=>minusFor(n)>0);
+  document.getElementById("cfmBox").innerHTML=
+    "<dt>工事</dt><dd>"+(S.job?'<span class="no">'+esc(S.job)+'</span><br>':'')+esc(jobName)+"</dd>"+
+    "<dt>区分</dt><dd>"+esc(S.kubun)+"</dd>"+
+    (S.ks
+      ? "<dt>監督</dt><dd>"+esc(S.kan||"なし")+"</dd><dt>指揮者</dt><dd>"+esc(S.shiki.join("・")||"なし")+"</dd>"
+      : "<dt>職長</dt><dd>"+esc(S.foreman||"なし（空欄）")+"</dd>")+
+    "<dt>休み</dt><dd>"+(S.off.length?esc(S.off.map(o=>o.name+"（"+o.reason+"）").join("・")):"なし")+"</dd>"+
+    "<dt>チェック</dt><dd>"+esc(chk)+"</dd>"+
+    "<dt>遅刻・早退</dt><dd>"+(mn.length
+      ? esc(mn.map(n=>n+"（"+[S.late[n]?"遅刻 −"+f1(S.late[n]):"",S.early[n]?"早退 −"+f1(S.early[n]):""]
+          .filter(Boolean).join("・")+"）").join("　"))
+      : "なし")+"</dd>";
+  /* 監督・指揮者の手当。人数に関係なく、1日1回ずつ。文は、えらんだ人だけ出す（監督なしなら指揮者だけ） */
+  document.getElementById("cfmKs").innerHTML=S.ks
+    ? '<div class="ksnote">'+esc(ksTx())+'に1日1回ずつ手当がつきます</div>' : "";
+  const grand=S.sel.reduce((a,n)=>a+netFor(n),0);
+  document.getElementById("cfmPeople").textContent=S.sel.length+"人の時間";
+  document.getElementById("cfmTotal").textContent="合計 "+f1(grand);
+  document.getElementById("cfmRows").innerHTML=S.sel.map(n=>{
+    const ed=hasOwn(n);
+    return '<div class="srow"><div style="flex:1;min-width:0"><div class="n">'+esc(n)+(ed?'<em>個別</em>':'')+'</div>'+
+      '<div class="brk">'+brkFor(n)+'</div></div><div class="t">'+f1(netFor(n))+'</div></div>';
+  }).join("");
+  const w=[];
+  S.sel.forEach(n=>{ if(totalOf(hoursFor(n))===0) w.push(n+"さんの時間が0です。"); });
+  document.getElementById("cfmWarn").innerHTML=w.length?'<div class="warnbox">'+w.map(esc).join("<br>")+'</div>':"";
+  /* 新規で送るときと、送った分を直すときで、言い方を変える */
+  const ed=S.mode==="edit";
+  document.getElementById("ttCfm").textContent=ed?"直した内容の確認":"送信前の確認";
+  document.getElementById("cfmLead").textContent=ed?"この内容に直します":"この内容で送ります";
+  document.getElementById("cfmNote").textContent=ed
+    ? "直すと事務所にもすぐ反映されます・直したことは修正履歴に残ります"
+    : "送信すると事務所に届きます・あとから直せます";
+  document.getElementById("btnSend").textContent=ed?"この内容で直す":"送信する";
+  document.getElementById("cfmWhy").style.display=ed?"block":"none";
+  if(!ed) document.getElementById("cfmWhyIn").value="";
+  /* 「同じ内容で送る」から来たときだけ、日付を変えるボタンと、同じ日・同じ注番の注意を出す */
+  const cp=S.fromCopy && !ed;
+  document.getElementById("cfmDateBtn").style.display=cp?"inline-block":"none";
+  document.getElementById("cfmDup").textContent=cp?dupNote():"";
+}
+
+/* ================== 送信 ================== */
+/* 今の入力から、保存する行を組み立てる（新規も、直したときも同じ形） */
+function buildRows(batch, stamp){
+  const jobName=S.job?(JOBS.find(j=>j.no===S.job)||{}).name:S.jobFree;
+  /* この送信だけで数えた職長手当（工数）。記録として全行に同じ値を持たせる。
+     手で直す欄はなくした。月の職長手当は、管理画面・確認アプリが日ごとに数え直すので、この値は使わない */
+  const fa=(!S.ks && S.foreman) ? autoAllow() : 0;
+  /* 監督・指揮者モードは職長を空にして、監督・指揮者の名前を全員の行に持たせる（職長名と同じやり方） */
+  const f=S.ks ? "" : (S.foreman||"");
+  const ks=S.ks ? {kan:S.kan||"", shiki:S.shiki.slice()} : {};
+  /* 誰が送ったか（by）。職長欄（f）とは別。送信履歴はこれで拾う。
+     直しているときは、最初に送った人をそのまま残す */
+  const by=(S.mode==="edit" ? (S.sentBy||"") : "") || ME || "";
+  const rows=[];
+  S.sel.forEach(n=>{
+    const w=WORKERS.find(x=>x.name===n);
+    rows.push(Object.assign({d:S.date,n:n,k:(w?w.kubun:""),shozoku:(w?w.shozoku:""),
+      no:S.job||"",j:jobName||"",kubun:S.kubun,f:f,by:by,
+      h:Object.assign({},hoursFor(n)),off:0,offReason:"",
+      s:S.checks["出張"]?1:0,y:S.checks["夜勤"]?1:0,
+      late:lateFor(n),early:earlyFor(n),
+      fa:fa,batch:batch,at:stamp}, ks));
+  });
+  S.off.forEach(o=>{
+    const w=WORKERS.find(x=>x.name===o.name);
+    rows.push(Object.assign({d:S.date,n:o.name,k:(w?w.kubun:""),shozoku:(w?w.shozoku:""),
+      no:S.job||"",j:jobName||"",kubun:S.kubun,f:f,by:by,
+      h:{},off:1,offReason:o.reason,s:0,y:0,late:0,early:0,
+      fa:fa,batch:batch,at:stamp}, ks));
+  });
+  return rows;
+}
+/* 確認画面のボタン。新規なら送信、直しているなら上書き。
+   その前に、平日の時間が1日 WEEKDAY_LIMIT を超える人がいないかを確かめる。
+   読めなかったときは止めずに送る（電波が悪くて送れなくなるほうが困るため） */
+function submitNippo(){
+  const btn=document.getElementById("btnSend");
+  if(btn.disabled) return;
+  const label=btn.textContent;
+  btn.disabled=true; btn.textContent="確認中...";
+  fetchDayRows(S.date).then(overWeekday).catch(()=>null).then(over=>{
+    btn.disabled=false; btn.textContent=label;
+    if(over && over.length){ showOver(over); return; }
+    if(!over) alert("確認できませんでした。送信します");
+    if(S.mode==="edit") doUpdate(); else doSend();
+  });
+}
+
+/* ---- 平日8時間超の確認 ---- */
+/* 「平日」とつく区分の合計。kanri.html の weekdayOf と同じ式（遅刻・早退は引かない） */
+function weekdayOf(r){
+  const h = r.h || {};
+  let a = 0;
+  Object.keys(h).forEach(k=>{ if(k.indexOf("平日")>=0) a += (h[k]||0); });
+  return a;
+}
+/* その日の日報だけを読む。待ちきれなければ失敗にする */
+function fetchDayRows(ds){
+  const q=db.ref("nippo/"+ds.slice(0,7)+"/rows").orderByChild("d").equalTo(ds).once("value")
+    .then(snap=>{ const v=snap.val()||{}; return Object.keys(v).map(k=>v[k]).filter(Boolean); });
+  const t=new Promise((_,ng)=>setTimeout(()=>ng(new Error("timeout")),DAY_CHECK_WAIT));
+  return Promise.race([q,t]);
+}
+/* 超える人の一覧。送信者も注番も問わず、その日に届いている分を全部数える。
+   直しているときは、直そうとしている元の送信の分は数えない（入れ替わるので）。
+   今回の平日が0の人（残業だけ・休日だけ）は、今回の送信で増えないので止めない */
+function overWeekday(dayRows){
+  const mine=(S.mode==="edit"&&S.editB) ? (r=>inBatch(r,S.editB)) : (()=>false);
+  const had={};
+  dayRows.forEach(r=>{
+    if(!r.n || r.off || r.d!==S.date || mine(r)) return;
+    had[r.n]=(had[r.n]||0)+weekdayOf(r);
+  });
+  return S.sel.map(n=>({n:n, had:had[n]||0, add:weekdayOf({h:hoursFor(n)})}))
+    .filter(x=>x.add>0 && r1(x.had+x.add)>WEEKDAY_LIMIT);
+}
+function showOver(list){
+  document.getElementById("ovList").innerHTML=list.map(x=>
+    '<p><b>'+esc(x.n)+'さん</b> は '+esc(dShort(S.date))+'の平日の時間が<br>'+
+    (r1(x.had)>0
+      ? 'すでに <b>'+f1(x.had)+'</b> 届いています。<br>'+
+        '今回の <b>'+f1(x.add)+'</b> を足すと <b>'+f1(x.had+x.add)+'</b> になります。'
+      /* まだ届いていない人は、今回の分だけで超えている */
+      : '今回の <b>'+f1(x.add)+'</b> だけで '+f1(WEEKDAY_LIMIT)+' を超えています。')+'</p>').join("");
+  openSheet("over");
+}
+
+function doSend(){
+  /* 確認画面と同じ条件を、送る直前にも見る（監督・指揮者が0人など、そろっていなければ送らない） */
+  if(!canSend()) return;
+  const btn=document.getElementById("btnSend");
+  btn.disabled=true; btn.textContent="送信中...";
+  const jobName=S.job?(JOBS.find(j=>j.no===S.job)||{}).name:S.jobFree;
+  const ym=S.date.slice(0,7);
+  const now=new Date();
+  const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const stamp=now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+" "+hm;
+  const batch="b"+now.getTime();
+  const rows=buildRows(batch, stamp);
+  /* 足す行は先に作っておき、最新の並びのうしろに足すだけ */
+  txMonth(ym, cur=>cur.concat(rows), stamp).then(()=>{
+    document.getElementById("doneAt").textContent="RECEIVED "+hm;
+    document.getElementById("doneSub").textContent=dShort(S.date)+"・"+S.kubun;
+    document.getElementById("doneJob").innerHTML=
+      (S.job?'<span style="font-family:ui-monospace,monospace;font-weight:600;color:var(--green)">'+esc(S.job)+'</span> ':'')+esc(jobName||"");
+    const g=S.sel.reduce((a,n)=>a+netFor(n),0);
+    document.getElementById("doneCnt").textContent=
+      S.sel.length+"人 ／ 合計 "+f1(g)+"時間"+(S.off.length?" ／ 休み "+S.off.length+"人":"")+
+      (S.ks?" ／ "+ksTx():"");
+    btn.disabled=false; btn.textContent="送信する";
+    showScreen("scDone");
+  }).catch(e=>{
+    alert("送信に失敗しました: "+e.message);
+    btn.disabled=false; btn.textContent="送信する";
+  });
+}
+function continueNext(){
+  S.job=null; S.jobFree=null; S.all={}; S.ovr={}; S.more=false;
+  S.checks={出張:false,夜勤:false}; S.late={}; S.early={};
+  /* 監督・指揮者はそのまま。次の1件はまた現場が変わるかもしれないので、押し忘れの確認はやり直す */
+  S.ksAsked=false;
+  S.fromCopy=false;
+  showScreen("scStep1"); renderAll();
+}
+/* 入力をまっさらに戻す（直している最中のしるしも消す） */
+function resetInput(){
+  S.mode="new"; S.editBatch=null; S.editYm=null; S.editAt=""; S.editB=null; S.orig=null;
+  S.sentBy="";
+  S.date=todayStr();
+  S.job=null; S.jobFree=null; S.all={}; S.ovr={}; S.sel=[]; S.off=[]; S.guests=[]; S.more=false;
+  S.checks={出張:false,夜勤:false}; S.late={}; S.early={};
+  S.ks=false; S.kan=null; S.kanNone=false; S.shiki=[]; S.ksAuto=[]; S.ksAsked=false; S.ksAll=false;
+  if(!S.kubun) S.kubun="現場";
+  S.selAuto=[];
+  S.fromCopy=false;
+  applyTeam();
+}
+function finishSend(){ resetInput(); goTop(); }
+
+/* ================== 送信履歴（直近1か月・自分が送った分） ================== */
+/* 月の変わり目でも前の月の分が見られるように、今日から31日前までを出す。
+   直す・消すは、その日報の日付の月で行うので、前の月の分でもそのまま使える */
+const HIST_DAYS = 31;
+function histFrom(){
+  const d=new Date(todayStr()+"T00:00:00"); d.setDate(d.getDate()-HIST_DAYS);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function histRows(){
+  const from=histFrom(), ms=[...new Set([from.slice(0,7), curYm()])];
+  return ms.reduce((a,m)=>a.concat(monthRows(m)),[]).filter(r=>String(r.d||"")>=from);
+}
+/* 拾うのは「誰が送ったか（by）」。職長欄（f）では拾わない。
+   自分がメンバーに入っていなくても、職長欄を空にして送っていても出る。
+   by が入っていない古い日報だけ、今までどおり職長欄で拾う */
+function sentByMe(r){ return r.by ? r.by===ME : (r.f||"")===ME; }
+function myBatches(){
+  if(!ME) return [];
+  const bt={};
+  histRows().filter(sentByMe).forEach(r=>{
+    const k=rowBatchKey(r); (bt[k]=bt[k]||[]).push(r);
+  });
+  return Object.keys(bt).map(k=>({key:k, batch:bt[k][0].batch||"", rows:bt[k]}))
+    .sort((a,b)=>String(b.rows[0].d).localeCompare(String(a.rows[0].d))
+              || String(b.rows[0].at||"").localeCompare(String(a.rows[0].at||"")));
+}
+function goHist(){
+  if(!ME){ openMe(false); return; }
+  showScreen("scHist"); renderHist();
+}
+function renderHist(){
+  document.getElementById("histMonth").textContent=dShort(histFrom()).replace(/（.*）/,"")+"〜今日";
+  document.getElementById("histFlash").innerHTML=
+    S.flash?'<div class="flash">'+esc(S.flash)+'</div>':"";
+  HIST=myBatches();
+  document.getElementById("histNote").textContent=
+    ME+"さんがこの端末から送った、直近1か月の日報です。（"+HIST.length+"件・新しい順）"+
+    "　職長かどうかは関係ありません。";
+  let lastM="";
+  document.getElementById("histList").innerHTML=HIST.length?HIST.map((b,i)=>{
+    const r=b.rows[0];
+    /* 月が変わるところに、小さく「◯月」の見出しを入れる */
+    const m=String(r.d||"").slice(0,7);
+    const mh=(m!==lastM)?'<div class="hmon">'+Number(m.slice(5))+'月</div>':"";
+    lastM=m;
+    const work=b.rows.filter(x=>!x.off), offs=b.rows.filter(x=>x.off);
+    const t=work.reduce((a,x)=>a+netOf(x),0);
+    return mh+'<div class="hcard">'+
+      '<div class="hd"><span class="dt">'+dShort(r.d)+
+        (r.at?'　'+esc(String(r.at).split(" ")[1]||"")+' 送信':'')+
+        (b.rows.some(x=>x.editAt)?'　（直した分）':'')+'</span>'+
+        '<span class="tt">'+f1(t)+'</span></div>'+
+      '<div class="nm">'+(r.no?'<span class="no">'+esc(r.no)+'</span> ':'')+esc(r.j||"")+'</div>'+
+      '<div class="mt">'+esc(r.kubun||"")+' ／ '+work.length+'人'+
+        (offs.length?' ／ 休み '+offs.length+'人':'')+
+        (isKsRow(r)?'<br>'+esc(ksPair(r.kan, ksList(r.shiki))):'')+
+        (work.length?'<br>'+esc(work.map(x=>x.n).join("・")):'')+
+        (offs.length?'<br>休み：'+esc(offs.map(x=>x.n).join("・")):'')+'</div>'+
+      '<div class="acts">'+
+        '<button data-ed="'+i+'">直す</button>'+
+        '<button class="del" data-dl="'+i+'">消す</button>'+
+        '<button class="rep" data-cp="'+i+'">同じ内容で送る</button>'+
+      '</div></div>';
+  }).join(""):'<div class="empty">この1か月はまだ送っていません。</div>';
+  document.querySelectorAll("#histList [data-ed]").forEach(b=>{
+    b.onclick=()=>startEdit(Number(b.dataset.ed)); });
+  document.querySelectorAll("#histList [data-dl]").forEach(b=>{
+    b.onclick=()=>askDelete(Number(b.dataset.dl)); });
+  document.querySelectorAll("#histList [data-cp]").forEach(b=>{
+    b.onclick=()=>startCopy(Number(b.dataset.cp)); });
+}
+
+/* ---- 送信済みの1件を入力画面に読み込む ---- */
+function loadBatch(b){
+  const rows=b.rows;
+  const work=rows.filter(r=>!r.off), offs=rows.filter(r=>r.off);
+  const r0=rows[0], rc=work[0]||r0;
+  S.date=r0.d;
+  S.foreman=r0.f||null; S.foremanAuto=false;
+  /* 送った人はそのまま残す（直しても、送った人は変わらない） */
+  S.sentBy=r0.by||"";
+  S.job=r0.no||null; S.jobFree=r0.no?null:(r0.j||null);
+  S.kubun=r0.kubun||"現場";
+  S.sel=work.map(r=>r.n);
+  S.off=offs.map(r=>({name:r.n,reason:r.offReason||"休み"}));
+  S.guests=rows.map(r=>r.n).filter(n=>!WORKERS.some(w=>w.name===n));
+  /* いちばん時間の多い人の内訳を「全員分」にして、違う人だけ個別にする */
+  let base={}, best=-1;
+  work.forEach(r=>{ const t=totalOf(r.h); if(t>best){ best=t; base=Object.assign({},r.h||{}); } });
+  S.all=base; S.ovr={}; S.late={}; S.early={};
+  work.forEach(r=>{
+    const h=Object.assign({},r.h||{});
+    if(hKey(h)!==hKey(base)) S.ovr[r.n]=h;
+    if(r.late)  S.late[r.n]=r.late;
+    if(r.early) S.early[r.n]=r.early;
+  });
+  S.checks={出張:!!rc.s,夜勤:!!rc.y};
+  S.more=work.some(r=>MORE_KINDS.some(k=>(r.h||{})[k]));
+  /* 監督・指揮者モードで送った日報なら、そのモードで開く */
+  /* 監督なし（指揮者だけ）で送った日報は、kan が空で shiki だけ入っている */
+  S.ks=isKsRow(r0); S.kan=r0.kan||null; S.kanNone=S.ks&&!r0.kan;
+  S.shiki=ksList(r0.shiki); S.ksAuto=[]; S.ksAll=false;
+  if(S.ks){ S.foreman=null; S.foremanAuto=false; }
+  S.ksAsked=true;   /* 送った日報を開いたときは、押し忘れの確認はしない */
+}
+function startEdit(i){
+  const b=HIST[i]; if(!b) return;
+  S.flash="";
+  loadBatch(b);
+  S.mode="edit"; S.editB=b; S.editBatch=b.batch; S.fromCopy=false;
+  S.editYm=String(b.rows[0].d).slice(0,7);
+  S.editAt=b.rows[0].at||"";
+  S.orig=rowsSnap(b.rows);
+  showScreen("scStep1"); renderAll();
+}
+/* ---- 同じ内容で送る ----
+   押したら、入力画面をとばして、すぐ「送信前の確認」画面を出す。中身はもとの日報と同じ、日付は翌日。
+   変えたいときは、確認画面の「戻る」「直す（入力に戻る）」で入力画面に戻れる（読みこんだ中身はそのまま）。
+   すぐ確認にできない（工事が閉じた・時間が0 など）ときは、今までどおり入力画面に入れて、足りないところを出す */
+/* 新しい日付は翌日。先の日付は送れないので今日までにする */
+function copyDate(b){
+  const d=new Date(b.rows[0].d+"T00:00:00"); d.setDate(d.getDate()+1);
+  const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return ds>todayStr() ? todayStr() : ds;
+}
+function startCopy(i){
+  const b=HIST[i]; if(!b) return;
+  S.flash="";
+  loadBatch(b);
+  S.mode="new"; S.editB=null; S.editBatch=null; S.editYm=null; S.editAt=""; S.orig=null;
+  S.sentBy="";   /* 新しい送信なので、送った人は今この端末を使っている人になる */
+  S.date=copyDate(b); S.calY=0;
+  S.fromCopy=true;
+  renderAll();   /* 入力画面にも中身を入れておく（確認画面から戻ったときのため） */
+  if(canSend()) goConfirm();
+  else showScreen("scStep1");
+}
+/* その日に、同じ注番（注番なしなら同じ件名）の日報を、この端末からもう送っていたら、黄色で出す文を返す。
+   2回目の現場もあるので、止めはしない。さがすのは手元の送信履歴（直近1か月）だけ */
+function dupNote(){
+  const no=S.job||"", j=no?"":(S.jobFree||"");
+  const same=x=>no ? x.no===no : (!x.no && (x.j||"")===j);
+  const dup=myBatches().filter(b=>b.rows[0].d===S.date && same(b.rows[0]));
+  if(!dup.length) return "";
+  const names=[...new Set(dup.reduce((a,b)=>a.concat(b.rows.filter(y=>!y.off).map(y=>y.n)),[]))];
+  return dShort(S.date)+"には、もう"+(no?" "+no+" ":"「"+j+"」")+"の日報を送っています"+
+    (names.length?"（"+names.slice(0,2).join("・")+(names.length>2?" ほか"+(names.length-2)+"人":"")+"）":"");
+}
+
+/* ---- 直した中身を見比べて、修正履歴に書く文にする ---- */
+function stateSnap(){
+  const jobName=S.job?(JOBS.find(j=>j.no===S.job)||{}).name:S.jobFree;
+  const per={};
+  S.sel.forEach(n=>{ per[n]=hKey(hoursFor(n))+"|遅"+r1(lateFor(n))+"|早"+r1(earlyFor(n)); });
+  return { d:S.date, no:S.job||"", j:jobName||"", kubun:S.kubun, f:S.ks?"":(S.foreman||""),
+    kan:S.ks?(S.kan||""):"", shiki:S.ks?S.shiki.join("・"):"",
+    sel:S.sel.slice().sort(), off:S.off.map(o=>o.name+"（"+o.reason+"）").sort(),
+    s:!!S.checks["出張"], y:!!S.checks["夜勤"], per:per,
+    fa:r1((!S.ks&&S.foreman)?autoAllow():0) };
+}
+function rowsSnap(rows){
+  const work=rows.filter(r=>!r.off), offs=rows.filter(r=>r.off);
+  const r0=rows[0], rc=work[0]||r0, per={};
+  work.forEach(r=>{ per[r.n]=hKey(r.h)+"|遅"+r1(r.late||0)+"|早"+r1(r.early||0); });
+  const fa=rows.map(r=>r.fa).find(v=>v!==undefined&&v!==null&&v!=="");
+  return { d:r0.d, no:r0.no||"", j:r0.j||"", kubun:r0.kubun||"", f:r0.f||"",
+    kan:r0.kan||"", shiki:ksList(r0.shiki).join("・"),
+    sel:work.map(r=>r.n).sort(), off:offs.map(r=>r.n+"（"+(r.offReason||"休み")+"）").sort(),
+    s:!!rc.s, y:!!rc.y, per:per, fa:r1(Number(fa)||0) };
+}
+function diffText(){
+  const a=S.orig, b=stateSnap();
+  const head=dShort(a?a.d:b.d)+"　"+((a?a.no:b.no)?(a?a.no:b.no)+" ":"")+((a?a.j:b.j)||"");
+  if(!a) return head;
+  const c=[];
+  if(a.d!==b.d)         c.push("日付 "+dShort(a.d)+" → "+dShort(b.d));
+  if(a.no!==b.no)       c.push("注番 "+(a.no||"―")+" → "+(b.no||"―"));
+  if(a.j!==b.j)         c.push("件名 "+(a.j||"―")+" → "+(b.j||"―"));
+  if(a.kubun!==b.kubun) c.push("区分 "+(a.kubun||"―")+" → "+(b.kubun||"―"));
+  if(a.f!==b.f)         c.push("職長 "+(a.f||"―")+" → "+(b.f||"―"));
+  if(a.kan!==b.kan)     c.push("監督 "+(a.kan||"―")+" → "+(b.kan||"―"));
+  if(a.shiki!==b.shiki) c.push("指揮者 "+(a.shiki||"―")+" → "+(b.shiki||"―"));
+  const add=b.sel.filter(n=>a.sel.indexOf(n)<0), rm=a.sel.filter(n=>b.sel.indexOf(n)<0);
+  if(add.length) c.push("メンバー追加 "+add.join("・"));
+  if(rm.length)  c.push("メンバー削除 "+rm.join("・"));
+  if(a.off.join("・")!==b.off.join("・"))
+    c.push("休み "+(a.off.join("・")||"なし")+" → "+(b.off.join("・")||"なし"));
+  if(a.s!==b.s) c.push("出張 "+(a.s?"あり":"なし")+" → "+(b.s?"あり":"なし"));
+  if(a.y!==b.y) c.push("夜勤 "+(a.y?"あり":"なし")+" → "+(b.y?"あり":"なし"));
+  const tch=b.sel.filter(n=>a.per[n]!==undefined && a.per[n]!==b.per[n]);
+  if(tch.length) c.push("時間を直した人 "+tch.join("・"));
+  if(Math.abs(a.fa-b.fa)>0.001) c.push("職長手当 "+allowTx(a.fa)+" → "+allowTx(b.fa));
+  return head+"　"+(c.length?c.join("／"):"変更なし");
+}
+
+/* ---- 直した内容を保存する ---- */
+function doUpdate(){
+  const b=S.editB;
+  if(!b){ alert("元の日報が見つかりませんでした"); return; }
+  const btn=document.getElementById("btnSend");
+  btn.disabled=true; btn.textContent="保存中...";
+  const back=()=>{ btn.disabled=false; btn.textContent="この内容で直す"; };
+  const oldYm=S.editYm, newYm=S.date.slice(0,7), now=stampNow();
+  const rows=buildRows(S.editBatch||("b"+Date.now()), S.editAt||now)
+    .map(r=>Object.assign(r,{editAt:now,editBy:ME||""}));
+  const what="送信アプリから修正　"+diffText();
+  const why=(document.getElementById("cfmWhyIn").value||"").trim();
+  const strip=arr=>arr.filter(x=>!inBatch(x,b));
+  /* 直しはじめたときのこの送信の中身。だれかが先に消した・直していたら、書かずにやめる */
+  const sig=batchSig(b.rows);
+  const same=arr=>{ const mine=arr.filter(x=>inBatch(x,b)); return mine.length && batchSig(mine)===sig; };
+  /* 元の月から消せなかったとき（月をまたぐときだけ）のわけ */
+  let half=null;
+  let p;
+  if(oldYm===newYm){
+    p=txMonth(oldYm, cur=>same(cur) ? strip(cur).concat(rows) : undefined, now);
+  } else if(!same(monthRows(oldYm))){
+    p=Promise.resolve(false);
+  } else {
+    /* 月をまたぐときは、先に新しい月へ足して、あとで元の月から消す。
+       途中で失敗しても、日報が消えるのではなく2重になるだけにするため（2重なら朝のチェックや明細で気づける） */
+    p=txMonth(newYm, cur=>cur.concat(rows), now)
+      .then(()=>txMonth(oldYm, cur=>cur.some(x=>inBatch(x,b)) ? strip(cur) : undefined, now)
+        .catch(e=>{ half=e; }))
+      .then(()=>true);
+  }
+  p.then(ok=>{
+     if(!ok){
+       alert(GONE_MSG);
+       btn.disabled=false; resetInput(); showScreen("scHist"); renderHist();
+       return;
+     }
+     return pushLog(what+(half?"　※元の月の分を消せませんでした（2重になっているかもしれません）":""), why, oldYm)
+       .then(()=>{
+         btn.disabled=false;
+         resetInput();
+         S.flash="日報を1件直しました。事務所の修正履歴に残ります。"+
+           (oldYm!==newYm?"（別の月へ動かしたので、この一覧からは消えます）":"");
+         showScreen("scHist"); renderHist();
+         if(half) alert("別の月へは入れましたが、元の月の分を消せませんでした。"+
+           "同じ日報が2つあるかもしれません。事務所に知らせてください。（"+half.message+"）");
+       });
+   })
+   .catch(e=>{ alert("保存に失敗しました: "+e.message); back(); });
+}
+
+/* ---- 消す ---- */
+function askDelete(i){
+  const b=HIST[i]; if(!b) return;
+  S.delB=b;
+  const r=b.rows[0], work=b.rows.filter(x=>!x.off);
+  document.getElementById("dlDate").textContent=dLabel(r.d);
+  document.getElementById("dlJob").textContent=(r.no?r.no+"　":"")+(r.j||"");
+  document.getElementById("dlSum").textContent=(r.kubun||"")+" ／ "+work.length+"人 ／ 合計 "+
+    f1(work.reduce((a,x)=>a+netOf(x),0))+"時間"+
+    (b.rows.length>work.length?" ／ 休み "+(b.rows.length-work.length)+"人":"");
+  document.getElementById("dlWhy").value="";
+  openSheet("del");
+}
+function doDelete(){
+  const b=S.delB;
+  if(!b){ closeSheet(); return; }
+  const r=b.rows[0], work=b.rows.filter(x=>!x.off);
+  const ym=String(r.d).slice(0,7), now=stampNow();
+  const why=(document.getElementById("dlWhy").value||"").trim();
+  const what="送信アプリから削除　"+dShort(r.d)+"　"+(r.no?r.no+" ":"")+(r.j||"")+
+    "　／　"+(r.kubun||"")+
+    (isKsRow(r) ? "　"+ksPair(r.kan, ksList(r.shiki)) : "　職長 "+(r.f||"―"))+
+    "　／　"+work.length+"人・合計 "+
+    f1(work.reduce((a,x)=>a+netOf(x),0))+"時間"+
+    (b.rows.length>work.length?"／休み "+(b.rows.length-work.length)+"人":"");
+  /* 最新の並びでこの送信をさがしなおして消す。だれかが先に消していたら、書かずにやめる */
+  txMonth(ym, cur=>cur.some(x=>inBatch(x,b)) ? cur.filter(x=>!inBatch(x,b)) : undefined, now)
+   .then(ok=>{
+     if(!ok){ alert(GONE_MSG); S.delB=null; closeSheet(); renderHist(); return; }
+     return pushLog(what, why, ym).then(()=>{
+       S.delB=null;
+       S.flash="日報を1件消しました。事務所の修正履歴に残ります。";
+       closeSheet(); renderHist();
+     });
+   })
+   .catch(e=>alert("削除に失敗しました: "+e.message));
+}
+
+/* ================== 工事一覧 ================== */
+let jFilter="all";
+function renderJobsPage(){
+  const q=(document.getElementById("jSearch").value||"").trim();
+  const live=JOBS.filter(j=>CLOSED.indexOf(j.no)<0);
+  const redN=live.filter(j=>jobAlert(j)==="red").length;
+  const amberN=live.filter(j=>jobAlert(j)==="amber").length;
+  const staleN=redN+amberN;
+  const fixedN=live.filter(j=>j.fixed).length;
+  /* タブは管理画面（PC版）とそろえる */
+  const defs=[{k:"all",l:"すべて（"+live.length+"）"},{k:"fixed",l:"常設（"+fixedN+"）"},
+    {k:"normal",l:"通常（"+(live.length-fixedN)+"）"},
+    {k:"stale",l:"要確認（"+staleN+"）"},{k:"closed",l:"閉じた（"+CLOSED.length+"）"}];
+  document.getElementById("jFilters").innerHTML=defs.map(f=>
+    '<button class="chip sm'+(jFilter===f.k?" on":"")+'" data-k="'+esc(f.k)+'">'+esc(f.l)+'</button>').join("");
+  /* 担当は別の行に分ける。件数の多い順 */
+  const oc={};
+  live.forEach(j=>{ if(j.owner) oc[j.owner]=(oc[j.owner]||0)+1; });
+  const owners=Object.keys(oc).sort((a,b)=>(oc[b]-oc[a])||a.localeCompare(b,"ja"));
+  document.getElementById("jOwners").innerHTML=owners.length?owners.map(o=>
+    '<button class="chip sm'+(jFilter===o?" on":"")+'" data-k="'+esc(o)+'">'+esc(o)+
+    '<span class="n">'+oc[o]+'</span></button>').join("")
+    :'<div class="note" style="margin-top:0">担当者の登録がありません</div>';
+  document.querySelectorAll("#jFilters .chip,#jOwners .chip").forEach(b=>{
+    b.onclick=()=>{ jFilter=b.dataset.k; renderJobsPage(); };
+  });
+  const wtx=[];
+  if(redN) wtx.push('<div class="warnbox">'+redN+'件が<b>要確認</b>です（工期の終了日を過ぎた／1か月以上使われていない）。担当者が確認して閉じてください。</div>');
+  if(amberN) wtx.push('<div class="warnbox" style="background:var(--amber-bg);border-left-color:var(--amber);color:var(--amber)">'+amberN+'件が<b>まもなく工期の終了日</b>です（あと7日以内）。</div>');
+  document.getElementById("jWarn").innerHTML=wtx.join("");
+
+  const list=JOBS.filter(j=>{
+    const cl=CLOSED.indexOf(j.no)>=0;
+    if(jFilter==="closed") return cl;
+    if(cl) return false;
+    if(!q||( (j.no+" "+j.name).indexOf(q)>=0 )){} else return false;
+    if(jFilter==="all") return true;
+    if(jFilter==="fixed") return !!j.fixed;
+    if(jFilter==="normal") return !j.fixed;
+    if(jFilter==="stale") return isStale(j);
+    return (j.owner||"")===jFilter;
+  }).sort((a,b)=>(b.fixed?1:0)-(a.fixed?1:0)||String(a.no).localeCompare(String(b.no)));
+
+  document.getElementById("jCount").textContent=list.length+"件 ／ 注番の頭2文字で並んでいます";
+  document.getElementById("jList").innerHTML=list.length?list.map(j=>{
+    const al=jobAlert(j), cl=CLOSED.indexOf(j.no)>=0;
+    const tm=termTx(j);
+    return '<div class="jrow'+(al==="red"?" stale":al==="amber"?" soon":"")+'"><div class="bd2">'+
+      '<div class="no">'+esc(j.no)+'</div>'+
+      '<div class="nm">'+esc(j.name)+'</div>'+
+      '<div class="mt">担当 '+esc(j.owner||"―")+' ／ '+agoLabel(daysAgo(LASTUSED[j.no]))+
+        (tm?" ／ "+esc(tm):"")+(j.fixed?" ／ 年間を通して使う注番":"")+'</div>'+
+      (j.fixed?'<div class="badge" style="display:inline-block;margin-top:8px;padding:4px 9px;background:var(--tint);color:var(--green);border-radius:2px;font-size:13px;font-weight:600">常設</div>':'')+
+      (al==="red"?'<div class="warn">'+esc(alertTx(j))+' ─ 担当の'+esc(j.owner||"")+'さん、終わっていませんか？</div>':'')+
+      (al==="amber"?'<div class="warn" style="color:var(--amber)">'+esc(alertTx(j))+' ─ 工期の終了日が近づいています。</div>':'')+
+      '</div>'+
+      (cl?'<button class="restore" data-rs="'+esc(j.no)+'">戻す</button>'
+         :'<button class="trash" data-tr="'+esc(j.no)+'">🗑</button>')+
+      '</div>';
+  }).join(""):'<div class="empty">該当する工事がありません</div>';
+  document.querySelectorAll("#jList [data-tr]").forEach(b=>{
+    b.onclick=()=>{ S.closeTarget=b.dataset.tr; showCloseSheet(); };
+  });
+  document.querySelectorAll("#jList [data-rs]").forEach(b=>{
+    b.onclick=()=>{
+      const next=CLOSED.filter(n=>n!==b.dataset.rs);
+      db.ref("master/closed").set(next);
+    };
+  });
+}
+document.getElementById("jSearch").addEventListener("input", renderJobsPage);
+function showCloseSheet(){
+  const j=JOBS.find(x=>x.no===S.closeTarget)||{};
+  document.getElementById("clNo").textContent=j.no||"";
+  document.getElementById("clName").textContent=j.name||"";
+  document.getElementById("clOwner").textContent="担当 "+(j.owner||"―");
+  document.getElementById("clFixed").innerHTML=j.fixed?
+    '<div style="margin-top:12px;padding:10px 12px;background:var(--tint);border-left:3px solid var(--green);border-radius:2px;font-size:14.5px;font-weight:600;color:var(--green-d)">常設の注番です。削除すると今後の日報で選べなくなります。</div>':"";
+  openSheet("close");
+}
+function doClose(){
+  const no=S.closeTarget; if(!no){ closeSheet(); return; }
+  db.ref("master/closed").set(CLOSED.concat([no])).then(closeSheet);
+}
+
+/* ================== 起動 ================== */
+if(ME) renderTop(); else openMe(false);
+</script>
+</body>
+</html>
