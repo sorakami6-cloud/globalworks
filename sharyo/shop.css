@@ -6,14 +6,7 @@
   --ok-bg:#E2F3E8; --ok-t:#1D7144;
   --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --head:#1E3247; --bg:#171B20; --card:#22282F; --fg:#E7EAEC; --sub:#9AA5AD; --line:#343C44;
-  --free:#3FB872; --use:#F0A040; --fix:#E0645A; --insp:#A58BE0; --shop:#7FA3C8;
-  --chip:#2B323A; --btn-fg:#FFFFFF; --shadow:none; --ok-bg:#1E3A2A; --ok-t:#7FD6A2; color-scheme:dark }}
-:root[data-theme="dark"]{
-  --head:#1E3247; --bg:#171B20; --card:#22282F; --fg:#E7EAEC; --sub:#9AA5AD; --line:#343C44;
-  --free:#3FB872; --use:#F0A040; --fix:#E0645A; --insp:#A58BE0; --shop:#7FA3C8;
-  --chip:#2B323A; --btn-fg:#FFFFFF; --shadow:none; --ok-bg:#1E3A2A; --ok-t:#7FD6A2; color-scheme:dark }
+
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;margin:0}
@@ -52,8 +45,7 @@ nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr
 .tab{appearance:none;background:none;border:0;font:700 14px var(--font);color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;position:relative}
 .tab .ic{font-size:22px;line-height:1}
 .tab[aria-selected="true"]{color:var(--head)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:var(--shop)}}
-:root[data-theme="dark"] .tab[aria-selected="true"]{color:var(--shop)}
+
 .badge{position:absolute;top:2px;left:calc(50% + 10px);background:var(--fix);color:#fff;font-size:11px;border-radius:99px;min-width:18px;padding:1px 5px;font-variant-numeric:tabular-nums}
 /* sheet */
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -91,7 +83,7 @@ header .who{border:0;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .btn.main{background:var(--head)}
 /* 通知をオンにする */
 .pushbtn{appearance:none;width:100%;min-height:52px;border:2px solid var(--head);border-radius:12px;background:var(--card);color:var(--head);font:900 17px var(--font);cursor:pointer}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pushbtn{border-color:var(--shop);color:var(--shop)}}
+
 .pushnote{margin:0;color:var(--sub);font-size:14px;text-align:center}
 /* 車検で預かる：期間に予約があるとき */
 .clash{background:var(--chip);border-left:4px solid var(--use);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
@@ -103,25 +95,18 @@ header .who{border:0;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .hope .btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 .pushbox{display:flex;flex-direction:column;gap:6px}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.3 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.4 が足した） ===== */
 :root{--head:#161616;--shop:#161616}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--head:#2B2B2B;--shop:#DBDBDB}}
-:root[data-theme="dark"]{--head:#2B2B2B;--shop:#DBDBDB}
 
-
-/* ===== 白黒の上質な見た目（他社版キット：look lux 第2版） ===== */
-:root{--head:#0B0B0C;--shop:#0E0F10;--bg:#F2F3F5;--card:#FFFFFF;--fg:#0E0F10;--sub:#565B62;--line:#E1E4E8;--chip:#ECEEF1;
+/* ===== 白黒の上質な見た目（他社版キット：look lux 第3版。いつも明るい画面・白い見出しに墨の字） ===== */
+:root{color-scheme:light;--head:#17181B;--shop:#111214;--bg:#F4F5F7;--card:#FFFFFF;--fg:#111214;--sub:#474C54;--line:#E0E3E8;--chip:#EEF0F3;
   --free:#2F6B52;--use:#8F6A2E;--fix:#9B332C;--insp:#57507A;--ok-bg:#E6EFEA;--ok-t:#2A6049;
-  --shadow:0 1px 2px rgba(14,15,16,.05),0 14px 30px -22px rgba(14,15,16,.38);
-  --lx-btn:linear-gradient(180deg,#2C2E31 0%,#0B0B0C 100%);--lx-btn-ink:#FFFFFF;--lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.18),0 14px 26px -16px rgba(0,0,0,.75);--lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--head:#000000;--shop:#F3F4F5;--bg:#050506;--card:#131415;--fg:#F3F4F5;--sub:#A7ACB3;--line:#26282B;--chip:#1D1E20;
-  --free:#4E9C7B;--use:#C99A4E;--fix:#D0635A;--insp:#9B8FD0;--ok-bg:#14241C;--ok-t:#7FC2A0;--shadow:none;--lx-btn:linear-gradient(180deg,#FFFFFF 0%,#D5D8DC 100%);--lx-btn-ink:#0A0A0A;--lx-btn-sh:inset 0 -1px 0 rgba(0,0,0,.14)}}
-:root[data-theme="dark"]{--head:#000000;--shop:#F3F4F5;--bg:#050506;--card:#131415;--fg:#F3F4F5;--sub:#A7ACB3;--line:#26282B;--chip:#1D1E20;
-  --free:#4E9C7B;--use:#C99A4E;--fix:#D0635A;--insp:#9B8FD0;--ok-bg:#14241C;--ok-t:#7FC2A0;--shadow:none;--lx-btn:linear-gradient(180deg,#FFFFFF 0%,#D5D8DC 100%);--lx-btn-ink:#0A0A0A;--lx-btn-sh:inset 0 -1px 0 rgba(0,0,0,.14)}
+  --shadow:0 1px 2px rgba(17,18,20,.04),0 10px 24px -18px rgba(17,18,20,.3);
+  --lx-btn:linear-gradient(180deg,#2B2D31 0%,#131416 100%);--lx-btn-ink:#FFFFFF;--lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.16),0 10px 20px -12px rgba(17,18,20,.6);--lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
 body{letter-spacing:.02em}
-header{background:linear-gradient(180deg,#1B1C1E 0%,#060607 100%);box-shadow:inset 0 -1px 0 rgba(255,255,255,.1);padding:16px 18px 14px}
-header h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.14em;font-size:19px}
-header .who{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);padding:5px 12px;letter-spacing:.06em}
+header{background:var(--card);color:var(--fg);border-bottom:1px solid var(--line);box-shadow:0 12px 20px -22px rgba(17,18,20,.45);padding:16px 18px 14px}
+header h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.12em;font-size:19px}
+header .who{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px #C9CED5;font-weight:700;padding:6px 13px;letter-spacing:.04em}
 .card{border-radius:18px}
 .band{padding:8px 14px;letter-spacing:.08em}
 .pic{border-radius:12px}
