@@ -23,7 +23,6 @@ const LS = {
 const ME_KEY = "globalworks.yapp.me", OSEEN_KEY = "globalworks.yapp.oshiraseSeen";
 
 const P = {
-  arr: '<path d="M7.5 16.5 16.5 7.5"/><path d="M9.5 7.5h7v7"/>',
   clip: '<path d="M9 3.5h6v3H9z"/><path d="M15 5h2.2A1.8 1.8 0 0 1 19 6.8V11"/><path d="M9 5H6.8A1.8 1.8 0 0 0 5 6.8v12.4A1.8 1.8 0 0 0 6.8 21H11"/><path d="M8.5 11h6M8.5 14.5h3.5"/><path d="M18.6 13.4a1.5 1.5 0 0 1 2.1 2.1l-5.3 5.3-2.8.7.7-2.8z"/>',
   truck: '<path d="M3 16.5V7.2A1.2 1.2 0 0 1 4.2 6h9.3v10.5"/><path d="M13.5 9.5h4.1l3.4 3.8v3.2h-1.6"/><path d="M8.6 16.5h6.3"/><path d="M3 16.5h1.4"/><circle cx="6.5" cy="17" r="2.1"/><circle cx="17" cy="17" r="2.1"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/><path d="M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01M16 17h.01" stroke-width="2.7"/>',
@@ -432,7 +431,7 @@ PAGES.home = {
     /* お知らせ */
     const ol = oList();
     const hasNew = ol.some(isNewO);
-    $("hNews").innerHTML = `<div class="news-h">${icon("mega")}<div class="nh-t"><span class="eyebrow" aria-hidden="true">Information</span><h2>会社からのお知らせ</h2></div>${hasNew ? '<span class="newb">NEW</span>' : ""}</div>` +
+    $("hNews").innerHTML = `<div class="news-h">${icon("mega")}<h2>会社からのお知らせ</h2>${hasNew ? '<span class="newb">NEW</span>' : ""}</div>` +
       (ol.length ? `<ul class="news-list">${ol.slice(0, 2).map(o => `<li><button data-act="odetail" data-id="${esc(o.id)}">${o.important ? '<span class="imp">重要</span>' : ""}<span class="t">${esc(o.title)}</span>${isNewO(o) ? '<i class="dot"></i>' : ""}</button></li>`).join("")}</ul>`
         : `<div class="news-empty">${S.oshiraseLoaded ? "いまはお知らせはありません" : "読みこみ中…"}</div>`) +
       `<button class="more" data-act="go" data-page="oshirase">すべてのお知らせを見る ${icon("chev")}</button>`;
@@ -453,7 +452,7 @@ PAGES.home = {
       slotTile(SLOT2, "slot2")
     ];
     const TILE_EN = { clip: "Daily Report", truck: "Vehicles", helmet: "Projects", chat: "Messages", cal: "Schedule" };
-    $("hTiles").innerHTML = tiles.filter(x => !x.slot).map(x => `<button class="tile lux" data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}${x.page ? ` data-page="${x.page}"` : ""}><span class="tl-top"><span class="tic">${icon(x.ic)}</span>${x.badge ? `<span class="badge">${x.badge > 99 ? "99+" : x.badge}</span>` : icon("arr", "tl-arr")}</span><span class="tl-bot"><span class="eyebrow" aria-hidden="true">${TILE_EN[x.ic] || ""}</span><b>${x.t}</b><small class="${x.cls || ""}">${esc(x.s)}</small></span></button>`).join("");
+    $("hTiles").innerHTML = tiles.filter(x => !x.slot).map((x, i) => `<button class="tile lux${i ? "" : " feat"}" data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}${x.page ? ` data-page="${x.page}"` : ""}><span class="tl-top"><span class="tic">${icon(x.ic)}</span>${x.badge ? `<span class="badge">${x.badge > 99 ? "99+" : x.badge}</span>` : ""}</span><span class="tl-mid"><b>${x.t}</b><span class="tl-en" aria-hidden="true">${TILE_EN[x.ic] || ""}</span></span><span class="tl-foot"><small class="${x.cls || ""}">${esc(x.s)}</small>${icon("chev", "tl-arr")}</span></button>`).join("");
 
   }
 };
