@@ -42,7 +42,7 @@ self.addEventListener("push", e => {
       tag: d.tag || undefined,
       renotify: !!d.tag && !looking,
       silent: looking,
-      icon: "./icons/icon-192.png?v=2",
+      icon: "./icons/app-talk.png",
       data: { url: d.url || "./", room: d.room || "" }
     });
   }));
