@@ -103,15 +103,30 @@ header .who{border:0;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .hope .btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 .pushbox{display:flex;flex-direction:column;gap:6px}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.2 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.3 が足した） ===== */
 :root{--head:#161616;--shop:#161616}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--head:#2B2B2B;--shop:#DBDBDB}}
 :root[data-theme="dark"]{--head:#2B2B2B;--shop:#DBDBDB}
 
-/* ===== 白黒の上質な見た目（他社版キット：look lux） ===== */
-:root{--head:#0D0D0D;--shop:#121212;--bg:#F6F5F2;--fg:#121212;--sub:#6B6B6B;--line:#E3E1DC;--chip:#F0EFEC;
-  --free:#3E7A5C;--use:#A9701E;--fix:#A3352D;--insp:#5F5480;--ok-bg:#E8F0EB;--ok-t:#2F6148}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--head:#000000;--shop:#EDEDED;--bg:#0A0A0A;--card:#141414;--fg:#F2F2F2;--sub:#A6A6A6;--line:#2A2A2A;--chip:#1E1E1E}}
-:root[data-theme="dark"]{--head:#000000;--shop:#EDEDED;--bg:#0A0A0A;--card:#141414;--fg:#F2F2F2;--sub:#A6A6A6;--line:#2A2A2A;--chip:#1E1E1E}
+
+/* ===== 白黒の上質な見た目（他社版キット：look lux 第2版） ===== */
+:root{--head:#0B0B0C;--shop:#0E0F10;--bg:#F2F3F5;--card:#FFFFFF;--fg:#0E0F10;--sub:#565B62;--line:#E1E4E8;--chip:#ECEEF1;
+  --free:#2F6B52;--use:#8F6A2E;--fix:#9B332C;--insp:#57507A;--ok-bg:#E6EFEA;--ok-t:#2A6049;
+  --shadow:0 1px 2px rgba(14,15,16,.05),0 14px 30px -22px rgba(14,15,16,.38);
+  --lx-btn:linear-gradient(180deg,#2C2E31 0%,#0B0B0C 100%);--lx-btn-ink:#FFFFFF;--lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.18),0 14px 26px -16px rgba(0,0,0,.75);--lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--head:#000000;--shop:#F3F4F5;--bg:#050506;--card:#131415;--fg:#F3F4F5;--sub:#A7ACB3;--line:#26282B;--chip:#1D1E20;
+  --free:#4E9C7B;--use:#C99A4E;--fix:#D0635A;--insp:#9B8FD0;--ok-bg:#14241C;--ok-t:#7FC2A0;--shadow:none;--lx-btn:linear-gradient(180deg,#FFFFFF 0%,#D5D8DC 100%);--lx-btn-ink:#0A0A0A;--lx-btn-sh:inset 0 -1px 0 rgba(0,0,0,.14)}}
+:root[data-theme="dark"]{--head:#000000;--shop:#F3F4F5;--bg:#050506;--card:#131415;--fg:#F3F4F5;--sub:#A7ACB3;--line:#26282B;--chip:#1D1E20;
+  --free:#4E9C7B;--use:#C99A4E;--fix:#D0635A;--insp:#9B8FD0;--ok-bg:#14241C;--ok-t:#7FC2A0;--shadow:none;--lx-btn:linear-gradient(180deg,#FFFFFF 0%,#D5D8DC 100%);--lx-btn-ink:#0A0A0A;--lx-btn-sh:inset 0 -1px 0 rgba(0,0,0,.14)}
 body{letter-spacing:.02em}
-header h1{font-weight:700;letter-spacing:.1em}
+header{background:linear-gradient(180deg,#1B1C1E 0%,#060607 100%);box-shadow:inset 0 -1px 0 rgba(255,255,255,.1);padding:16px 18px 14px}
+header h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.14em;font-size:19px}
+header .who{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);padding:5px 12px;letter-spacing:.06em}
+.card{border-radius:18px}
+.band{padding:8px 14px;letter-spacing:.08em}
+.pic{border-radius:12px}
+.btn{border-radius:14px;min-height:54px;letter-spacing:.12em}
+.btn.main{background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh)}
+.sheet{border-radius:26px 26px 0 0}
+.empty{border-radius:16px}
+input,select,textarea{border-radius:14px}

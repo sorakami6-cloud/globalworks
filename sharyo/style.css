@@ -833,33 +833,149 @@ input[type="search"]::-webkit-search-decoration{-webkit-appearance:none}
 .panel.wide > .table tr.vrow > td:nth-child(7){min-width:7em}
 .panel.wide > .table .keyl{white-space:normal;overflow:visible}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.2 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.3 が足した） ===== */
 :root{--steel:#161616;--steel-t:#161616}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--steel:#2B2B2B;--steel-t:#DBDBDB;--steel-t-ink:#111111}}
 :root[data-theme="dark"]{--steel:#2B2B2B;--steel-t:#DBDBDB;--steel-t-ink:#111111}
 
-/* ===== 白黒の上質な見た目（他社版キット：look lux） ===== */
-:root{--bg:#F6F5F2;--paper:#FFFFFF;--ink:#121212;--mute:#6B6B6B;--line:#E3E1DC;--line-strong:#D3D1CC;
-  --steel:#0D0D0D;--steel-ink:#FFFFFF;--steel-t:#121212;--plate:#F6F5F2;--plate-ink:#121212;
-  --free:#3E7A5C;--free-bg:#E8F0EB;--use:#A9701E;--use-bg:#F6EEE2;--fix:#A3352D;--fix-bg:#F6E8E6;
-  --insp:#5F5480;--insp-bg:#EEECF3;--insp-t:#544A75;--use-deep:#7A4E0E;--fix-deep:#8A2A23;--free-t:#3E7A5C;--use-t:#A9701E;--fix-t:#A3352D}
+
+/* ===== 白黒の上質な見た目（他社版キット：look lux 第2版「黒い銘板と、みがいた金属」） =====
+   - ホームと同じ：黒い板の見出し・陶器の白い下地・細い線とやわらかい影
+   - 車の「空き・使用中・修理中・車検中」の色は、見分けに必要なので残す（深い色にして、うすい色の帯＋色の丸で出す） */
+:root{--bg:#F2F3F5;--paper:#FFFFFF;--ink:#0E0F10;--mute:#565B62;--line:#E1E4E8;--line-strong:#C9CED4;
+  --steel:#0B0B0C;--steel-ink:#FFFFFF;--steel-t:#0E0F10;--steel-t-ink:#FFFFFF;--plate:#FFFFFF;--plate-ink:#0E0F10;
+  --free:#2F6B52;--free-bg:#E6EFEA;--use:#8F6A2E;--use-bg:#F4EEE3;--fix:#9B332C;--fix-bg:#F6E8E6;
+  --insp:#57507A;--insp-bg:#ECEAF2;--insp-t:#4D4670;--use-deep:#6E4F1B;--fix-deep:#83261F;--free-t:#2A6049;--use-t:#7A5820;--fix-t:#9B332C;
+  --lx-plate:linear-gradient(180deg,#1B1C1E 0%,#060607 100%);
+  --lx-btn:linear-gradient(180deg,#2C2E31 0%,#0B0B0C 100%);--lx-btn-ink:#FFFFFF;
+  --lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.18),0 14px 26px -16px rgba(0,0,0,.75);
+  --lx-lift:0 1px 2px rgba(14,15,16,.05),0 14px 30px -22px rgba(14,15,16,.38);
+  --lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  --lx-num:"Montserrat","Zen Kaku Gothic New","Hiragino Sans",sans-serif}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0A0A0A;--paper:#141414;--ink:#F2F2F2;--mute:#A6A6A6;--line:#2A2A2A;--line-strong:#454545;
-  --steel:#2E2E2E;--steel-t:#EDEDED;--steel-t-ink:#0A0A0A;
-  --free-bg:#16241C;--use-bg:#2A2115;--fix-bg:#2A1715;--insp-bg:#201D2A;--free-t:#7FBF9C;--use-t:#D9A65E;--fix-t:#E0796F;--use-deep:#D9A65E;--fix-deep:#E0796F}
-  :root:not([data-theme="light"]) .phone header{background:#000000}}
+  --bg:#050506;--paper:#131415;--ink:#F3F4F5;--mute:#A7ACB3;--line:#26282B;--line-strong:#44484D;
+  --steel:#2E3033;--steel-t:#F3F4F5;--steel-t-ink:#0A0A0A;--plate:#F3F4F5;--plate-ink:#0A0A0A;
+  --free-bg:#14241C;--use-bg:#2A2214;--fix-bg:#2B1715;--insp-bg:#201D2B;--insp-t:#BDB4E6;--free-t:#7FC2A0;--use-t:#D9AE68;--fix-t:#E27B72;--use-deep:#D9AE68;--fix-deep:#E27B72;
+  --lx-btn:linear-gradient(180deg,#FFFFFF 0%,#D5D8DC 100%);--lx-btn-ink:#0A0A0A;
+  --lx-btn-sh:inset 0 -1px 0 rgba(0,0,0,.14);--lx-lift:inset 0 1px 0 rgba(255,255,255,.05)}}
 :root[data-theme="dark"]{
-  --bg:#0A0A0A;--paper:#141414;--ink:#F2F2F2;--mute:#A6A6A6;--line:#2A2A2A;--line-strong:#454545;
-  --steel:#2E2E2E;--steel-t:#EDEDED;--steel-t-ink:#0A0A0A;
-  --free-bg:#16241C;--use-bg:#2A2115;--fix-bg:#2A1715;--insp-bg:#201D2A;--free-t:#7FBF9C;--use-t:#D9A65E;--fix-t:#E0796F;--use-deep:#D9A65E;--fix-deep:#E0796F}
-:root[data-theme="dark"] .phone header{background:#000000}
+  --bg:#050506;--paper:#131415;--ink:#F3F4F5;--mute:#A7ACB3;--line:#26282B;--line-strong:#44484D;
+  --steel:#2E3033;--steel-t:#F3F4F5;--steel-t-ink:#0A0A0A;--plate:#F3F4F5;--plate-ink:#0A0A0A;
+  --free-bg:#14241C;--use-bg:#2A2214;--fix-bg:#2B1715;--insp-bg:#201D2B;--insp-t:#BDB4E6;--free-t:#7FC2A0;--use-t:#D9AE68;--fix-t:#E27B72;--use-deep:#D9AE68;--fix-deep:#E27B72;
+  --lx-btn:linear-gradient(180deg,#FFFFFF 0%,#D5D8DC 100%);--lx-btn-ink:#0A0A0A;
+  --lx-btn-sh:inset 0 -1px 0 rgba(0,0,0,.14);--lx-lift:inset 0 1px 0 rgba(255,255,255,.05)}
 body{letter-spacing:.02em}
 p,.note,h2{word-break:auto-phrase}
-.phone header{border-bottom:1px solid rgba(255,255,255,.08)}
-.phone header h1{font-weight:700;letter-spacing:.1em}
-.tabs{border-top-width:1px}
-.tabs button{letter-spacing:.06em;font-weight:500}
+input,select,textarea{border-width:1px;border-radius:14px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 見出しの黒い板 */
+.phone{background:var(--bg)}
+.phone header{background:var(--lx-plate);box-shadow:inset 0 -1px 0 rgba(255,255,255,.1);min-height:62px}
+.phone header h1{font-family:var(--lx-mincho);font-weight:600;font-size:19px;letter-spacing:.08em}
+.phone header .today{font-family:var(--lx-num);font-weight:500;letter-spacing:.1em;opacity:.72;font-size:13.5px}
+.me-pill{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);font-weight:500;letter-spacing:.08em;padding:7px 14px;font-size:13.5px}
+.back{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);padding:0 2px 3px 0;margin-right:6px;font-size:24px;flex:none}
+.me-menu{border-width:1px;border-radius:16px;box-shadow:0 20px 40px -16px rgba(0,0,0,.45)}
+
+/* 下のボタン（黒い台） */
+.tabs{background:#0C0C0D;border-top:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -14px 30px -18px rgba(0,0,0,.45)}
+.tabs button{color:rgba(255,255,255,.58);letter-spacing:.08em;font-weight:500;font-size:11.5px}
 .tabs button .ic{font-size:0!important;line-height:0;display:block}
 .tabs button .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .phone.aki-on .tabs button .ic svg{width:19px;height:19px}
-.tabs button.on{font-weight:700}
+.tabs button.on{color:#fff;font-weight:700}
+.tabs button.on::after{content:"";position:absolute;top:0;left:calc(50% - 14px);width:28px;height:2px;border-radius:0 0 2px 2px;background:#fff}
+.tabs button .badge{background:#fff;color:#0A0A0A;font-family:var(--lx-num);font-weight:600}
+
+/* しぼり込み */
+.chips .chip{border-width:1px;border-radius:14px;font-weight:700;letter-spacing:.04em}
+.chips .chip .n{font-family:var(--lx-num);font-weight:500}
+.chips.types .chip{border-radius:12px}
+.chips .chip.on,.chips.types .chip.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent;box-shadow:var(--lx-btn-sh)}
+.chip{border-width:1px}
+
+/* 車のカード */
+.card{border-width:1px;border-radius:20px;box-shadow:var(--lx-lift);margin-bottom:14px}
+.card .band{padding:11px 16px;font-weight:700;letter-spacing:.08em;font-size:15px}
+.card .band>span:first-child{display:inline-flex;align-items:center;gap:9px}
+.card .band>span:first-child::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent);flex:none}
+.card .band .period{font-family:var(--lx-num);font-weight:600;letter-spacing:.04em;opacity:1}
+.card .band .period small{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-weight:500;letter-spacing:.06em}
+.band.free{background:var(--free-bg);color:var(--free-t)} .band.use{background:var(--use-bg);color:var(--use-deep)} .band.fix{background:var(--fix-bg);color:var(--fix-deep)} .band.insp{background:var(--insp-bg);color:var(--insp-t)}
+.card .body{padding:14px 16px 16px;gap:14px}
+.thumb{border-radius:14px}
+.plate{border-width:1.5px;border-color:var(--ink);border-radius:7px;font-family:var(--lx-num);font-weight:700;letter-spacing:.08em}
+.plate small{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-weight:700}
+.meta .kind{font-weight:700;letter-spacing:.04em;font-size:16.5px}
+.shk{border-radius:12px;font-weight:700}
+.shk b{font-family:var(--lx-num);font-weight:600}
+.days{border-radius:999px;font-family:var(--lx-num);font-weight:600;padding:6px 12px}
+.tag{border-radius:999px;padding:3px 10px}
+.vtag{border-radius:999px;padding:2px 9px}
+
+/* 自分が使っている車 */
+.myuse{border-width:1px;border-radius:18px;padding:13px 14px;box-shadow:var(--lx-lift)}
+.mu-head{font-weight:700;letter-spacing:.08em}
+.mu-info b{font-weight:700;letter-spacing:.04em}
+.mu-to{font-family:var(--lx-num)}
+.mu-btn{border-radius:14px;background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh);font-weight:700;letter-spacing:.1em;min-height:52px;padding:0 18px}
+.mynext,.mu-cancel{border-width:1px;border-radius:14px}
+.mynext{min-height:46px;padding:8px 14px}
+.mu-cancel{min-height:46px}
+
+/* くわしい画面 */
+.hero .thumb{border-radius:20px}
+.status-pill{font-weight:700;letter-spacing:.1em;padding:6px 18px}
+.rows{border-top-width:1px}
+.row{border-bottom-width:1px;padding:14px 2px}
+.row .k{letter-spacing:.06em}
+.row .v{font-weight:700}
+.btn{border-radius:14px;font-weight:700;letter-spacing:.12em;font-size:17px}
+.btn.primary{background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh)}
+.btn.primary:active{filter:brightness(1.25)}
+.btn.ghost{border-width:1px;border-color:var(--ink);box-shadow:var(--lx-lift)}
+.btn.big{font-size:19px}
+.photo-btn{border-width:1px}
+.opt{border-width:1px;border-radius:16px;font-weight:700;letter-spacing:.06em;box-shadow:var(--lx-lift)}
+.opt.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.photo-box{border-width:1px;border-radius:16px}
+.mine{border:0;border-radius:16px;background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh);font-weight:700;letter-spacing:.08em}
+.seg label.chip:has(input:checked){background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.sheet-title,.welcome h2,.done h2,.mecheck h2{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
+.mecheck h2 b{font-weight:600}
+.done .ok{box-shadow:0 0 0 8px var(--free-bg)}
+
+/* 一覧（車検・修理） */
+.li{border-bottom-width:1px;padding:14px 4px}
+.li .t{font-weight:700;letter-spacing:.03em}
+.errbar{border-radius:14px;font-weight:500}
+.toast{border-radius:999px;font-weight:500;letter-spacing:.08em;padding:13px 24px;box-shadow:0 14px 30px -10px rgba(0,0,0,.45)}
+.asheet{border-radius:26px 26px 0 0}
+.asheet h3{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
+.a-board{border-width:1px;border-radius:16px}
+.a-ptabs button{border-width:1px;border-radius:12px}
+.a-ptabs button.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.a-blk{border-radius:8px}
+.a-hd b,.a-cnt{font-family:var(--lx-num)}
+
+/* PC の画面 */
+.switch button{border-width:1px}
+.switch button.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.pc .top h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
+.pc .top .today{font-family:var(--lx-num);letter-spacing:.06em}
+.panel{border-width:1px;border-radius:20px;box-shadow:var(--lx-lift)}
+.panel h2{border-bottom-width:1px;font-weight:700;letter-spacing:.08em}
+.table th{border-bottom-width:1px;font-weight:500;letter-spacing:.08em}
+.count{border-radius:14px;font-family:var(--lx-num);font-weight:600}
+.count span{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+.pctabs{border-bottom-width:1px}
+.pctabs button{font-weight:700;letter-spacing:.08em;border-bottom-width:2px;margin-bottom:-1px}
+.pc .btn.small{border-radius:999px;letter-spacing:.06em;box-shadow:none}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .tabs{background:#1E1F21}
+  :root:not([data-theme="light"]) .plate{border-color:#0A0A0A}
+}
+:root[data-theme="dark"] .tabs{background:#1E1F21}
+:root[data-theme="dark"] .plate{border-color:#0A0A0A}
