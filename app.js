@@ -451,8 +451,7 @@ PAGES.home = {
       { img: "talk", ic: "chat", col: "yel", t: "社内連絡", s: un ? `未読 ${un}件` : "連絡事項", cls: un ? "warn" : "", act: "tab", page: "talk", badge: un },
       slotTile(SLOT2, "slot2")
     ];
-    const TILE_EN = { clip: "Daily Report", truck: "Vehicles", helmet: "Projects", chat: "Messages", cal: "Schedule" };
-    $("hTiles").innerHTML = tiles.filter(x => !x.slot).map((x, i) => `<button class="tile lux${i ? "" : " feat"}" data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}${x.page ? ` data-page="${x.page}"` : ""}><span class="tl-top"><span class="tic">${icon(x.ic)}</span>${x.badge ? `<span class="badge">${x.badge > 99 ? "99+" : x.badge}</span>` : ""}</span><span class="tl-mid"><b>${x.t}</b><span class="tl-en" aria-hidden="true">${TILE_EN[x.ic] || ""}</span></span><span class="tl-foot"><small class="${x.cls || ""}">${esc(x.s)}</small>${icon("chev", "tl-arr")}</span></button>`).join("");
+    $("hTiles").innerHTML = tiles.filter(x => !x.slot).map((x, i) => `<button class="tile lux${i ? "" : " feat"}" data-act="${x.act}"${x.k ? ` data-k="${x.k}"` : ""}${x.page ? ` data-page="${x.page}"` : ""}><span class="tl-top"><span class="tic">${icon(x.ic)}</span>${x.badge ? `<span class="badge">${x.badge > 99 ? "99+" : x.badge}</span>` : ""}</span><span class="tl-mid"><b>${x.t}</b></span><span class="tl-foot"><small class="${x.cls || ""}">${esc(x.s)}</small>${icon("chev", "tl-arr")}</span></button>`).join("");
 
   }
 };
