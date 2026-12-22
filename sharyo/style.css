@@ -812,7 +812,7 @@ input[type="search"]::-webkit-search-decoration{-webkit-appearance:none}
 .panel.wide > .table tr.vrow > td:nth-child(7){min-width:7em}
 .panel.wide > .table .keyl{white-space:normal;overflow:visible}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.4 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.5 が足した） ===== */
 :root{--steel:#161616;--steel-t:#161616}
 
 /* ===== 白黒の上質な見た目（他社版キット：look lux 第3版「白い紙に、墨の字と白金の線」） =====

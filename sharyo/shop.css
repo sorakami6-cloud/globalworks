@@ -95,7 +95,7 @@ header .who{border:0;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .hope .btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 .pushbox{display:flex;flex-direction:column;gap:6px}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.4 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.5 が足した） ===== */
 :root{--head:#161616;--shop:#161616}
 
 /* ===== 白黒の上質な見た目（他社版キット：look lux 第3版。いつも明るい画面・白い見出しに墨の字） ===== */
