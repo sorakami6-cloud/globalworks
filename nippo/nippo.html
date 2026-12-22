@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="日報">
-<meta name="theme-color" content="#1c4b34">
+<meta name="theme-color" content="#F2F3F5">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
@@ -39,7 +39,7 @@
 
   /* ---- トップの大ボタン ---- */
   .menu{display:flex;flex-direction:column;gap:14px;margin-top:36px;}
-  .mbtn{display:block;width:100%;text-align:left;padding:24px 22px;border-radius:2px;cursor:pointer;
+  .mbtn{display:block;width:100%;text-align:left;padding:24px 22px;border-radius:var(--rad,2px);cursor:pointer;
     font-size:25px;font-weight:600;line-height:1.2;}
   .mbtn .s{font-size:14px;font-weight:400;margin-top:6px;line-height:1.4;}
   .mbtn.p{background:var(--green);color:#f3f2f2;border:none;}
@@ -67,7 +67,7 @@
     margin:10px -20px -14px;padding:9px 20px;background:var(--ks-bg);color:var(--ks-ink);
     border-top:2px solid var(--ks-line);border-bottom:2px solid var(--ks-line);font-size:15px;font-weight:700;}
   .ksbar button{margin-left:auto;min-height:38px;padding:6px 12px;background:#fff7ee;color:var(--ks-ink);
-    border:1.5px solid var(--ks-line);border-radius:2px;font-size:14px;font-weight:600;cursor:pointer;}
+    border:1.5px solid var(--ks-line);border-radius:var(--rad,2px);font-size:14px;font-weight:600;cursor:pointer;}
   .btn.ks{background:var(--steel);text-align:left;padding:16px 18px;line-height:1.35;}
   .btn.ks .s{display:block;font-size:13px;font-weight:400;margin-top:5px;color:rgba(243,242,242,.82);}
   /* 職長の画面の下の入口ボタン */
@@ -80,7 +80,7 @@
   /* 監督の下の「監督なし（指揮者だけ）」。横いっぱい・点線。押すと名前と同じ緑になる */
   .nchip.kannone{width:100%;margin-top:8px;font-size:17px;border-style:dashed;}
   .nchip.kannone.on{border-style:solid;}
-  .ksnote{background:var(--ks-bg);border:1.5px solid var(--ks-line);border-left-width:5px;border-radius:2px;
+  .ksnote{background:var(--ks-bg);border:1.5px solid var(--ks-line);border-left-width:5px;border-radius:var(--rad,2px);
     padding:12px 14px;margin:0 0 18px;font-size:15.5px;font-weight:700;color:var(--ks-ink);line-height:1.6;}
   .ksnow{color:var(--steel);font-weight:600;}
 
@@ -90,7 +90,7 @@
   .sec{margin-bottom:26px;}
   .note{font-size:13px;color:var(--faint);margin-top:9px;line-height:1.6;}
   .card{width:100%;text-align:left;padding:17px 18px;background:transparent;
-    border:1px dashed rgba(32,30,29,.34);border-radius:2px;cursor:pointer;}
+    border:1px dashed rgba(32,30,29,.34);border-radius:var(--rad,2px);cursor:pointer;}
   .card.on{background:var(--tint);border:1.5px solid var(--green);}
   .card .big{font-size:23px;font-weight:600;}
   .card .big.off{color:var(--faint);font-weight:400;}
@@ -100,13 +100,13 @@
   .card .hint{margin-top:4px;font-size:13px;color:var(--faint);}
   .card .rt{float:right;font-size:14px;color:var(--muted);text-decoration:underline;}
   /* 今日ではない日をえらんでいるとき（黄色） */
-  .dwarn{margin-top:8px;padding:8px 12px;background:#fff3c4;border:1.5px solid #c99a00;border-radius:2px;
+  .dwarn{margin-top:8px;padding:8px 12px;background:#fff3c4;border:1.5px solid #c99a00;border-radius:var(--rad,2px);
     color:#5c4300;font-size:15px;font-weight:700;}
   .dwarn:empty{display:none;}
 
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
   .chip{padding:13px 18px;min-height:56px;background:transparent;color:var(--ink);
-    border:1px solid var(--line-s);border-radius:2px;font-size:17px;white-space:nowrap;cursor:pointer;}
+    border:1px solid var(--line-s);border-radius:var(--rad,2px);font-size:17px;white-space:nowrap;cursor:pointer;}
   .chip.on{background:var(--green);color:#f3f2f2;border-color:var(--green);font-weight:600;}
   .chip.sm{min-height:44px;padding:10px 14px;font-size:15px;}
   /* 引く時間（遅刻・早退）は色を変えて、足す時間と間違えないようにする */
@@ -119,7 +119,7 @@
   /* ---- メンバーの3グループ ---- */
   .mgtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
   .mgtab{min-height:58px;padding:9px 6px;background:transparent;color:var(--ink);
-    border:1px solid var(--line-s);border-radius:2px;cursor:pointer;line-height:1.25;}
+    border:1px solid var(--line-s);border-radius:var(--rad,2px);cursor:pointer;line-height:1.25;}
   .mgtab .g{font-size:15px;font-weight:600;}
   .mgtab .c{display:block;margin-top:3px;font-size:12.5px;color:var(--faint);}
   .mgtab .c.has{color:var(--green);font-weight:600;}
@@ -129,19 +129,19 @@
   .mgsec .lbl2{font-size:12.5px;color:var(--muted);margin:2px 0 6px;}
   .mgpick{font-size:13.5px;color:var(--green);padding:8px 0 2px;line-height:1.6;}
   .nchip{height:62px;padding:0 6px;background:transparent;color:var(--ink);border:1px solid var(--line-s);
-    border-radius:2px;font-size:19px;white-space:nowrap;overflow:hidden;cursor:pointer;}
+    border-radius:var(--rad,2px);font-size:19px;white-space:nowrap;overflow:hidden;cursor:pointer;}
   .nchip.on{background:var(--green);color:#f3f2f2;border-color:var(--green);font-weight:600;}
   .nchip.rest{border:1px dashed rgba(32,30,29,.2);color:var(--dim);font-size:17px;}
 
   .row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
     min-height:64px;padding:14px 18px;background:transparent;border:1px solid var(--line);
-    border-radius:2px;cursor:pointer;text-align:left;margin-bottom:8px;font-size:17px;}
+    border-radius:var(--rad,2px);cursor:pointer;text-align:left;margin-bottom:8px;font-size:17px;}
   .row.on{background:var(--tint);border-color:var(--green);}
   .row .v{font-size:23px;font-weight:600;}
   .row .v.z{color:var(--dim);font-weight:400;}
 
   .prow{width:100%;padding:16px 18px;background:transparent;border:1px solid var(--line);
-    border-radius:2px;cursor:pointer;text-align:left;margin-bottom:8px;}
+    border-radius:var(--rad,2px);cursor:pointer;text-align:left;margin-bottom:8px;}
   .prow.ed{background:var(--tint);border-color:var(--green);border-left:4px solid var(--green);}
   .prow .t1{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
   .prow .nm{font-size:19px;font-weight:600;}
@@ -156,7 +156,7 @@
   .brk .z{color:var(--faint);}
 
   .btn{width:100%;min-height:60px;padding:16px;background:var(--green);color:#f3f2f2;
-    border:none;border-radius:2px;font-size:19px;font-weight:600;cursor:pointer;}
+    border:none;border-radius:var(--rad,2px);font-size:19px;font-weight:600;cursor:pointer;}
   .btn:disabled{background:rgba(32,30,29,.18);cursor:default;}
   .btn.o{background:transparent;color:var(--ink);border:1px solid var(--line-s);font-weight:400;}
   .btn.d{background:transparent;color:var(--muted);border:1px dashed rgba(32,30,29,.34);
@@ -164,7 +164,7 @@
   .btn.sm{min-height:52px;font-size:17px;}
 
   input[type=text],input[type=password],input[type=search]{width:100%;min-height:56px;padding:14px 16px;
-    background:var(--field);border:1px solid var(--line);border-radius:2px;font-size:18px;
+    background:var(--field);border:1px solid var(--line);border-radius:var(--rad,2px);font-size:18px;
     color:var(--ink);outline:none;font-family:inherit;}
   input:focus{border:1.5px solid var(--green);}
 
@@ -184,7 +184,7 @@
   .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
   .cal .wd{text-align:center;font-size:13px;padding-bottom:6px;color:var(--faint);}
   .cal .wd.sun{color:var(--mag);} .cal .wd.sat{color:var(--green);}
-  .cal button{height:56px;background:transparent;border:1px solid var(--line-w);border-radius:2px;
+  .cal button{height:56px;background:transparent;border:1px solid var(--line-w);border-radius:var(--rad,2px);
     font-size:20px;cursor:pointer;color:var(--ink);}
   .cal button.sun{color:var(--mag);}
   .cal button.sent{border-bottom:3px solid var(--green);}
@@ -197,16 +197,16 @@
 
   /* ---- 工事行 ---- */
   .job{width:100%;padding:15px 17px;background:transparent;border:1px solid var(--line);
-    border-radius:2px;cursor:pointer;text-align:left;margin-bottom:8px;}
+    border-radius:var(--rad,2px);cursor:pointer;text-align:left;margin-bottom:8px;}
   .job.on{background:var(--tint);border:1.5px solid var(--green);}
   .job .no{font:600 19px/1.2 ui-monospace,monospace;letter-spacing:.06em;color:var(--green);}
   .job .nm{margin-top:6px;font-size:18px;line-height:1.4;}
   .job .mt{margin-top:6px;font-size:13px;color:var(--faint);}
   .job .badge{display:inline-block;margin-top:8px;padding:4px 9px;background:var(--tint);
-    color:var(--green);border-radius:2px;font-size:13px;font-weight:600;}
+    color:var(--green);border-radius:var(--rad,2px);font-size:13px;font-weight:600;}
   .jrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line-w);}
-  .jrow.stale{background:var(--mag-bg);border-left:3px solid var(--mag);padding:12px 14px;border-radius:2px;}
-  .jrow.soon{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 14px;border-radius:2px;}
+  .jrow.stale{background:var(--mag-bg);border-left:3px solid var(--mag);padding:12px 14px;border-radius:var(--rad,2px);}
+  .jrow.soon{background:var(--amber-bg);border-left:3px solid var(--amber);padding:12px 14px;border-radius:var(--rad,2px);}
   .jrow.soon .no,.jrow.soon .nm{color:var(--amber);}
   .jrow.soon .nm{font-weight:600;}
   .jrow .bd2{flex:1;min-width:0;}
@@ -215,12 +215,12 @@
   .jrow.stale .mt{color:var(--mag-l);}
   .jrow .warn{margin-top:8px;font-size:14px;font-weight:600;color:var(--mag-d);}
   .trash{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
-    background:transparent;border:1px solid rgba(32,30,29,.22);border-radius:2px;
+    background:transparent;border:1px solid rgba(32,30,29,.22);border-radius:var(--rad,2px);
     font-size:22px;color:var(--muted);cursor:pointer;}
   .jrow.stale .trash{border-color:rgba(214,0,108,.45);color:var(--mag-d);}
   .restore{min-height:44px;padding:10px 14px;background:transparent;border:1px solid var(--line-s);
-    border-radius:2px;font-size:15px;cursor:pointer;}
-  .warnbox{background:var(--mag-bg);border-left:3px solid var(--mag);border-radius:2px;
+    border-radius:var(--rad,2px);font-size:15px;cursor:pointer;}
+  .warnbox{background:var(--mag-bg);border-left:3px solid var(--mag);border-radius:var(--rad,2px);
     padding:12px 14px;font-size:14px;color:var(--mag-d);margin-bottom:14px;line-height:1.6;}
   #ovList p{margin:0 0 14px;font-size:16px;line-height:1.7;}
   #ovList b{color:var(--mag-d);}
@@ -228,12 +228,12 @@
   /* ---- テンキー ---- */
   .padv{font-size:44px;font-weight:700;text-align:center;padding:10px 0;letter-spacing:.02em;}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
-  .pad button{height:62px;background:var(--field);border:1px solid var(--line);border-radius:2px;
+  .pad button{height:62px;background:var(--field);border:1px solid var(--line);border-radius:var(--rad,2px);
     font-size:26px;font-weight:600;cursor:pointer;}
   .pad button.bs{background:transparent;}
 
   /* ---- 休み ---- */
-  .offitem{border:1px solid var(--line);border-radius:2px;padding:13px 15px;margin-bottom:8px;background:var(--card);}
+  .offitem{border:1px solid var(--line);border-radius:var(--rad,2px);padding:13px 15px;margin-bottom:8px;background:var(--card);}
   .offitem .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
   .offitem .nm{font-size:18px;font-weight:600;}
   .offitem .rs{display:flex;gap:6px;}
@@ -259,7 +259,7 @@
 
   /* ---- この端末の名前 ---- */
   .mebar{display:flex;align-items:baseline;gap:10px;margin-top:26px;padding:12px 14px;
-    background:var(--card);border:1px solid var(--line-w);border-radius:2px;}
+    background:var(--card);border:1px solid var(--line-w);border-radius:var(--rad,2px);}
   .mebar .l{font-size:12.5px;color:var(--faint);}
   .mebar .n{font-size:18px;font-weight:600;}
   .mebar .ch{margin-left:auto;background:transparent;border:none;font-size:13.5px;
@@ -267,7 +267,7 @@
 
   /* ---- 送信履歴 ---- */
   .hmon{font-size:14px;font-weight:700;color:var(--muted);margin:18px 0 8px;}
-  .hcard{border:1px solid var(--line);border-radius:2px;padding:15px 16px;margin-bottom:12px;background:var(--card);}
+  .hcard{border:1px solid var(--line);border-radius:var(--rad,2px);padding:15px 16px;margin-bottom:12px;background:var(--card);}
   .hcard .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
   .hcard .dt{font-size:14.5px;color:var(--muted);}
   .hcard .tt{font-size:21px;font-weight:700;}
@@ -275,11 +275,11 @@
   .hcard .nm{margin-top:5px;font-size:17.5px;line-height:1.4;}
   .hcard .mt{margin-top:6px;font-size:13.5px;color:var(--faint);line-height:1.7;}
   .hcard .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px;}
-  .hcard .acts button{min-height:54px;padding:8px 4px;border-radius:2px;font-size:15px;line-height:1.3;
+  .hcard .acts button{min-height:54px;padding:8px 4px;border-radius:var(--rad,2px);font-size:15px;line-height:1.3;
     font-family:inherit;cursor:pointer;background:transparent;border:1px solid var(--line-s);color:var(--ink);}
   .hcard .acts button.rep{border-color:var(--green);color:var(--green);font-weight:600;}
   .hcard .acts button.del{border-color:rgba(214,0,108,.45);color:var(--mag-d);}
-  .flash{background:var(--tint);border-left:3px solid var(--green);border-radius:2px;
+  .flash{background:var(--tint);border-left:3px solid var(--green);border-radius:var(--rad,2px);
     padding:12px 14px;font-size:14.5px;color:var(--green-d);margin-bottom:14px;line-height:1.6;}
   .whybox .lb{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px;}
 
@@ -298,8 +298,66 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style id="kaisha-iro">:root{--green:#161616;--green-d:#0A0A0A;--tint:#ECECEC}:root{--paper:#F6F5F2;--card:#FFFFFF;--field:#EFEDE9;--ink:#121212;--muted:#6B6B6B;--faint:#9A9A9A;--mag:#A3352D;--mag-d:#8A2A23;--mag-bg:#F6E8E6;--mag-l:#A3352D;--amber:#6B5A3A;--amber-bg:#F1EEE8;--steel:#3A3A3A;--steel-bg:#F0EFEC;--blue:#121212;--blue-d:#000000;--blue-bg:#F0EFEC;--yel:#8A7A55;--yel-bg:#F3F0E8;--yel-d:#3A3220;--ks-bg:#F0EFEC;--ks-line:#121212;--ks-ink:#121212}body{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;letter-spacing:.02em}</style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Noto+Serif+JP:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="kaisha-iro">:root{--green:#161616;--green-d:#0A0A0A;--tint:#ECECEC}
+/* ===== 白黒の上質な見た目（他社版キット：look lux 第2版。日報の4画面に共通） ===== */
+:root{--green:#0E0F10;--green-d:#000000;--tint:#ECEEF0;
+  --paper:#F2F3F5;--card:#FFFFFF;--field:#FFFFFF;--ink:#0E0F10;--muted:#565B62;--faint:#7F858C;--dim:#9AA0A7;--pale:#C5C9CE;
+  --line:rgba(14,15,16,.14);--line-s:rgba(14,15,16,.2);--line-w:rgba(14,15,16,.09);
+  --mag:#A3322B;--mag-d:#83261F;--mag-bg:#F7EAE8;--mag-l:#A3322B;--amber:#6E5A33;--amber-bg:#F3EFE6;
+  --steel:#33373C;--steel-bg:#ECEEF0;--blue:#0E0F10;--blue-d:#000000;--blue-bg:#ECEEF0;
+  --yel:#8A7A55;--yel-bg:#F3F0E8;--yel-d:#3A3220;--ks-bg:#ECEEF0;--ks-line:#0E0F10;--ks-ink:#0E0F10;
+  --rad:14px;
+  --lx-plate:radial-gradient(130% 85% at 100% 0%,rgba(255,255,255,.15) 0%,rgba(255,255,255,0) 58%),linear-gradient(180deg,#1A1B1D 0%,#070708 70%,#000000 100%);
+  --lx-btn:linear-gradient(180deg,#2C2E31 0%,#0B0B0C 100%);
+  --lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.18),0 14px 26px -16px rgba(0,0,0,.75);
+  --lx-lift:0 1px 2px rgba(14,15,16,.05),0 14px 30px -22px rgba(14,15,16,.38);
+  --lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  --lx-num:"Montserrat","Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+body{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;letter-spacing:.02em}
+/* 見出し */
+.brand{font-family:var(--lx-num);font-size:11px;font-weight:600;letter-spacing:.26em;color:var(--faint)}
+h1.big{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.1em;line-height:1.35}
+.sub{letter-spacing:.06em}
+.bar-top{background:rgba(242,243,245,.9);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);gap:12px;padding:12px 16px}
+.bar-top .bk{background:var(--card);border:1px solid var(--line-s);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;letter-spacing:.06em;padding:8px 16px;min-height:40px}
+.bar-top .tt{font-family:var(--lx-mincho);font-weight:600;font-size:18px;letter-spacing:.1em}
+.bar-top select{border-radius:999px;padding:8px 12px}
+.step,.sec-lbl,.flbl,.lbl2{letter-spacing:.1em}
+/* 大きなボタン */
+.mbtn{border-radius:18px;font-weight:700;letter-spacing:.08em;font-size:23px;padding:24px 22px;box-shadow:var(--lx-lift)}
+.mbtn .s{letter-spacing:.04em;font-weight:500}
+.mbtn.p,.mebtn{background:var(--lx-plate);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 30px -20px rgba(0,0,0,.8)}
+.mebtn{border-radius:18px;font-weight:700;letter-spacing:.06em}
+.mbtn.o{background:var(--card);border:1px solid var(--ink)}
+.mbtn.g,.obtn{background:var(--card);border:1px solid var(--line)}
+.obtn{border-radius:16px;box-shadow:var(--lx-lift);font-weight:700;letter-spacing:.04em}
+.btn{font-weight:700;letter-spacing:.12em}
+.btn:not(.o):not(.d):not(.ks):not(.ksgo):not(:disabled){background:var(--lx-btn);box-shadow:var(--lx-btn-sh)}
+.btn.o{background:var(--card);font-weight:500;letter-spacing:.08em}
+.btn:disabled{background:#D9DCE0;color:#8A9098}
+/* えらぶ部品（白い板。えらんだら黒い板） */
+.chip,.nchip,.mgtab,.row,.prow,.job,.cal button,.vtabs button,.cogrid button,.hcard .acts button,.restore,.trash{background:var(--card)}
+.chip.on,.nchip.on,.cal button.on,.vtabs button.on{background:var(--lx-btn);border-color:transparent;box-shadow:var(--lx-btn-sh);font-weight:700}
+.cal button.na{background:transparent}
+.chip,.nchip{font-weight:500;letter-spacing:.04em}
+.card{background:transparent;border:1px dashed var(--line-s)}
+.card.on{background:var(--card);border:1px solid var(--ink);box-shadow:var(--lx-lift)}
+.card .no,.job .no,.cfm dd .no,.hcard .no,.lastsend .no,.vday .j .no,.vsent .j .no{font-family:var(--lx-num);font-weight:600;letter-spacing:.08em}
+.row.on,.job.on,.mgtab.open,.obtn.open{background:var(--card);border:1px solid var(--ink);box-shadow:var(--lx-lift)}
+.prow.ed{border-left-width:3px}
+.mebar,.hcard,.offitem,.cobox{box-shadow:var(--lx-lift);border-color:var(--line-w)}
+input[type=text],input[type=password],input[type=search]{background:var(--card);border-color:var(--line-s)}
+/* 数字 */
+.figs2 .f .v,.paybox .n,.padv,.row .v,.prow .tt,.cfmtot .v,.hcard .tt,.srow .t,.vday .tot,.klist .kr .t{font-family:var(--lx-num);font-weight:500;letter-spacing:0}
+.figs2 .f .v span,.paybox .n span{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+/* 下から出る画面 */
+.bd{background:rgba(0,0,0,.5)}
+.sheet{background:var(--card);border-top:0;border-radius:26px 26px 0 0;box-shadow:0 -20px 50px -20px rgba(0,0,0,.45);padding:24px 22px 28px}
+.sheet h2,.done-h{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
+.pad button{background:var(--paper)}
+.fixbar{background:rgba(242,243,245,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+</style>
 </head>
 <body>
 
@@ -2318,7 +2376,7 @@ function renderJobsPage(){
       '<div class="nm">'+esc(j.name)+'</div>'+
       '<div class="mt">担当 '+esc(j.owner||"―")+' ／ '+agoLabel(daysAgo(LASTUSED[j.no]))+
         (tm?" ／ "+esc(tm):"")+(j.fixed?" ／ 年間を通して使う注番":"")+'</div>'+
-      (j.fixed?'<div class="badge" style="display:inline-block;margin-top:8px;padding:4px 9px;background:var(--tint);color:var(--green);border-radius:2px;font-size:13px;font-weight:600">常設</div>':'')+
+      (j.fixed?'<div class="badge" style="display:inline-block;margin-top:8px;padding:4px 9px;background:var(--tint);color:var(--green);border-radius:var(--rad,2px);font-size:13px;font-weight:600">常設</div>':'')+
       (al==="red"?'<div class="warn">'+esc(alertTx(j))+' ─ 担当の'+esc(j.owner||"")+'さん、終わっていませんか？</div>':'')+
       (al==="amber"?'<div class="warn" style="color:var(--amber)">'+esc(alertTx(j))+' ─ 工期の終了日が近づいています。</div>':'')+
       '</div>'+
@@ -2343,7 +2401,7 @@ function showCloseSheet(){
   document.getElementById("clName").textContent=j.name||"";
   document.getElementById("clOwner").textContent="担当 "+(j.owner||"―");
   document.getElementById("clFixed").innerHTML=j.fixed?
-    '<div style="margin-top:12px;padding:10px 12px;background:var(--tint);border-left:3px solid var(--green);border-radius:2px;font-size:14.5px;font-weight:600;color:var(--green-d)">常設の注番です。削除すると今後の日報で選べなくなります。</div>':"";
+    '<div style="margin-top:12px;padding:10px 12px;background:var(--tint);border-left:3px solid var(--green);border-radius:var(--rad,2px);font-size:14.5px;font-weight:600;color:var(--green-d)">常設の注番です。削除すると今後の日報で選べなくなります。</div>':"";
   openSheet("close");
 }
 function doClose(){
