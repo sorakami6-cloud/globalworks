@@ -1,35 +1,37 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#14120E">
 <title>日報｜GLOBAL WORKS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Noto+Serif+JP:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#F4F5F7;--card:#FFFFFF;--ink:#111214;--sub:#474C54;--faint:#6B717A;--line:#E0E3E8;--gline:#C9CED5;
-  --disc:linear-gradient(#FFFFFF,#F5F6F8) padding-box,linear-gradient(145deg,#9FA6AF 0%,#E9EBEE 46%,#8D949E 100%) border-box;--disc-ink:#111214;
-  --btn:linear-gradient(180deg,#2B2D31 0%,#131416 100%);--lift:0 1px 2px rgba(17,18,20,.04),0 10px 24px -18px rgba(17,18,20,.3)}
+:root{color-scheme:light;--bg:#F6F3EC;--card:#FFFFFF;--ink:#16140F;--sub:#4C463A;--faint:#736B5C;--line:#E8E2D4;--gold:#E4C784;--gold-d:#8A6722;--edge:#C9A452;
+  --plate:radial-gradient(120% 95% at 100% 0%,rgba(214,178,94,.20) 0%,rgba(214,178,94,0) 58%),linear-gradient(180deg,#1E1B15 0%,#0D0C0A 100%);
+  --gold-line:linear-gradient(90deg,#8E6B26 0%,#D9B865 26%,#F6E8B8 50%,#D2AE5A 74%,#8E6B26 100%);
+  --disc:linear-gradient(#FFFFFF,#FBF8F0) padding-box,linear-gradient(145deg,#9A7428 0%,#F3E2A8 46%,#B8923F 100%) border-box;--disc-ink:#16140F;
+  --lift:0 1px 2px rgba(40,30,10,.05),0 10px 24px -18px rgba(40,30,10,.34)}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);letter-spacing:.02em}
-header{background:var(--card);border-radius:0 0 26px 26px;box-shadow:0 0 0 1px var(--line),0 18px 30px -26px rgba(17,18,20,.45);padding:calc(env(safe-area-inset-top,0px) + 22px) 0 22px}
+header{background:var(--plate);color:#F4EFE3;border-bottom:1.5px solid var(--edge);border-radius:0 0 28px 28px;box-shadow:0 18px 30px -22px rgba(20,14,4,.6);padding:calc(env(safe-area-inset-top,0px) + 22px) 0 24px}
 .in,main{max-width:480px;margin:0 auto;padding-left:20px;padding-right:20px}
-.en{display:block;font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.22em;color:var(--sub);padding-bottom:12px;background:linear-gradient(var(--ink),var(--ink)) left bottom/40px 2px no-repeat,linear-gradient(90deg,#C3C8CF 0%,rgba(195,200,207,.35) 100%) left bottom/100% 1px no-repeat}
-h1{font-family:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;font-weight:600;letter-spacing:.14em;margin:12px 0 4px;line-height:1.3}
-p{margin:0;font-size:14px;letter-spacing:.1em;color:var(--sub)}
+.en{display:block;font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.22em;color:var(--gold);padding-bottom:12px;background:var(--gold-line) left bottom/100% 1px no-repeat}
+h1{font-family:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;font-weight:600;letter-spacing:.14em;margin:12px 0 4px;line-height:1.3;color:#F4EFE3}
+p{margin:0;font-size:14px;letter-spacing:.1em;color:#B9B09C}
 main{margin-top:16px;padding-left:14px;padding-right:14px;padding-bottom:40px}
-a{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;font-size:19px;font-weight:700;letter-spacing:.06em;box-shadow:var(--lift);min-height:86px}
+a{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;font-size:19px;font-weight:700;letter-spacing:.06em;box-shadow:var(--lift);min-height:86px}
 a:active{transform:scale(.985)}
 a span{flex:1;min-width:0}
 a small{display:block;font-size:13.5px;font-weight:500;color:var(--sub);margin-top:4px;letter-spacing:.03em;line-height:1.5}
 svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .md{box-sizing:border-box;width:52px;height:52px;padding:12px;border-radius:50%;border:1.5px solid transparent;background:var(--disc);color:var(--disc-ink);stroke-width:1.75}
-.ar{width:19px;height:19px;color:var(--faint);stroke-width:2}
-/* いちばん上（日報を書く）だけ、墨の板にする */
-a:first-child{background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 60%),var(--btn);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 24px -16px rgba(17,18,20,.65)}
+.ar{width:19px;height:19px;color:var(--gold-d);stroke-width:2.2}
+/* いちばん上（日報を書く）だけ、黒うるしの板に金の字 */
+a:first-child{background:var(--plate);border-color:var(--edge);color:var(--gold);box-shadow:0 14px 24px -16px rgba(20,14,4,.7)}
 a:first-child small{color:rgba(255,255,255,.88)}
-a:first-child .md{background:#fff;color:var(--ink)}
-a:first-child .ar{color:rgba(255,255,255,.75)}
+a:first-child .md{background:linear-gradient(145deg,#F3E2A8,#C9A452);color:#16140F}
+a:first-child .ar{color:var(--gold)}
 </style></head><body>
 <header><div class="in"><span class="en">GLOBAL WORKS</span><h1>日報</h1><p>おまかせ班長</p></div></header>
 <main>
