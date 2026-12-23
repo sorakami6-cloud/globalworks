@@ -812,58 +812,60 @@ input[type="search"]::-webkit-search-decoration{-webkit-appearance:none}
 .panel.wide > .table tr.vrow > td:nth-child(7){min-width:7em}
 .panel.wide > .table .keyl{white-space:normal;overflow:visible}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.5 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.6 が足した） ===== */
 :root{--steel:#161616;--steel-t:#161616}
 
-/* ===== 白黒の上質な見た目（他社版キット：look lux 第3版「白い紙に、墨の字と白金の線」） =====
-   - ホームと同じ：いつも明るい画面。白い見出しに墨の字、細い線とやわらかい影
-   - 黒い面は「いちばん大事な押す所」と「今えらんでいる所」だけ
+/* ===== 黒と金の上質な見た目（他社版キット：look lux 第4版「黒うるしに、金の線」） =====
+   - ホームと同じ：上の見出しと下のボタンは黒うるしの板に金の線。中身は明るいまま（あたたかい白・白いカード・墨の字）
+   - 金は「線・ふち・今えらんでいる所・いちばん大事な押す所の字」だけ
    - 車の「空き・使用中・修理中・車検中」の色は、見分けに必要なので残す（深い色にして、うすい色の帯＋色の丸で出す） */
-:root{color-scheme:light;--bg:#F4F5F7;--paper:#FFFFFF;--ink:#111214;--mute:#474C54;--line:#E0E3E8;--line-strong:#C9CED5;
-  --steel:#17181B;--steel-ink:#111214;--steel-t:#111214;--steel-t-ink:#FFFFFF;--plate:#FFFFFF;--plate-ink:#111214;
+:root{color-scheme:light;--bg:#F6F3EC;--paper:#FFFFFF;--ink:#16140F;--mute:#4C463A;--line:#E8E2D4;--line-strong:#D9CFB7;
+  --steel:#17150F;--steel-ink:#F4EFE3;--steel-t:#16140F;--steel-t-ink:#FFFFFF;--plate:#FFFFFF;--plate-ink:#16140F;
   --free:#2F6B52;--free-bg:#E6EFEA;--use:#8F6A2E;--use-bg:#F4EEE3;--fix:#9B332C;--fix-bg:#F6E8E6;
   --insp:#57507A;--insp-bg:#ECEAF2;--insp-t:#4D4670;--use-deep:#6E4F1B;--fix-deep:#83261F;--free-t:#2A6049;--use-t:#7A5820;--fix-t:#9B332C;
-  --lx-tint:#EEF0F3;
-  --lx-btn:linear-gradient(180deg,#2B2D31 0%,#131416 100%);--lx-btn-ink:#FFFFFF;
-  --lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.16),0 10px 20px -12px rgba(17,18,20,.6);
-  --lx-lift:0 1px 2px rgba(17,18,20,.04),0 10px 24px -18px rgba(17,18,20,.3);
+  --lx-tint:#F3EEE1;
+  --lx-gold:#E4C784;--lx-gold-2:#CDAA5E;--lx-gold-d:#8A6722;--lx-edge:#C9A452;
+  --lx-plate:radial-gradient(120% 95% at 100% 0%,rgba(214,178,94,.20) 0%,rgba(214,178,94,0) 58%),linear-gradient(180deg,#1E1B15 0%,#0D0C0A 100%);
+  --lx-btn:linear-gradient(180deg,#25211A 0%,#0F0E0B 100%);--lx-btn-ink:#E4C784;
+  --lx-btn-sh:inset 0 0 0 1px rgba(214,178,94,.6),inset 0 1px 0 rgba(255,236,180,.22),0 10px 20px -12px rgba(30,22,6,.7);
+  --lx-lift:0 1px 2px rgba(40,30,10,.05),0 10px 24px -18px rgba(40,30,10,.34);
   --lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
   --lx-num:"Montserrat","Zen Kaku Gothic New","Hiragino Sans",sans-serif}
 body{letter-spacing:.02em}
 p,.note,h2{word-break:auto-phrase}
 input,select,textarea{border-width:1px;border-radius:14px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--lx-gold-d);outline-offset:2px}
 
-/* 見出し：白い帯に墨の字 */
+/* 見出し：黒うるしの帯に、下は金の線 */
 .phone{background:var(--bg)}
-.phone header{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 12px 20px -22px rgba(17,18,20,.45);min-height:62px;position:relative;z-index:2}
-.phone header h1{font-family:var(--lx-mincho);font-weight:600;font-size:19px;letter-spacing:.08em}
-.phone header .today{font-family:var(--lx-num);font-weight:500;letter-spacing:.06em;opacity:1;color:var(--mute);font-size:13.5px}
-.me-pill{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);font-weight:700;letter-spacing:.04em;padding:7px 14px;font-size:13.5px}
-.back{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);padding:0 2px 3px 0;margin-right:6px;font-size:24px;flex:none}
-.me-menu{border-width:1px;border-radius:16px;box-shadow:0 20px 40px -16px rgba(17,18,20,.4)}
+.phone header{background:var(--lx-plate);color:#F4EFE3;border-bottom:1.5px solid var(--lx-edge);box-shadow:0 12px 20px -18px rgba(20,14,4,.55);min-height:62px;position:relative;z-index:2}
+.phone header h1{font-family:var(--lx-mincho);font-weight:600;font-size:19px;letter-spacing:.08em;color:#F4EFE3}
+.phone header .today{font-family:var(--lx-num);font-weight:500;letter-spacing:.06em;opacity:1;color:var(--lx-gold);font-size:13.5px}
+.me-pill{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 0 0 0 1px rgba(214,178,94,.7);font-weight:700;letter-spacing:.04em;padding:7px 14px;font-size:13.5px}
+.back{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.06);color:var(--lx-gold);box-shadow:inset 0 0 0 1px rgba(214,178,94,.65);padding:0 2px 3px 0;margin-right:6px;font-size:24px;flex:none}
+.me-menu{border-width:1px;border-radius:16px;box-shadow:0 20px 40px -16px rgba(20,14,4,.45)}
 @media (max-width:899px), (max-height:500px){
-  /* 画面の枠のすき間：上の見出しも下のボタンも白なので、白でつなぐ */
-  :root{background:var(--paper)}
+  /* 画面の枠のすき間：上の見出しも下のボタンも黒なので、黒でつなぐ */
+  :root{background:#0F0E0B}
 }
 
-/* 下のボタン（白い台。今いる所だけ、うすい灰色の板＋墨の字） */
-.tabs{background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -12px 24px -22px rgba(17,18,20,.4);padding-top:5px;padding-left:8px;padding-right:8px;gap:4px}
-.tabs button{color:#565C65;letter-spacing:.04em;font-weight:500;font-size:12px;border-radius:14px;min-height:54px}
+/* 下のボタン（黒うるしの台。上のふちに金の線。今いる所は金の字） */
+.tabs{background:linear-gradient(180deg,#1C1913 0%,#0D0C0A 100%);border-top:1.5px solid var(--lx-edge);box-shadow:0 -14px 26px -20px rgba(20,14,4,.6);padding-top:6px;padding-left:8px;padding-right:8px;gap:4px}
+.tabs button{color:#C4BBA8;letter-spacing:.04em;font-weight:500;font-size:12px;border-radius:14px;min-height:54px}
 .tabs button .ic{font-size:0!important;line-height:0;display:block}
 .tabs button .ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
 .phone.aki-on .tabs button .ic svg{width:19px;height:19px}
-.tabs button.on{color:var(--ink);background:var(--lx-tint);font-weight:700}
+.tabs button.on{color:var(--lx-gold);background:rgba(214,178,94,.13);font-weight:700}
 .tabs button.on .ic svg{stroke-width:2}
-.tabs button .badge{background:var(--fix);color:#fff;font-family:var(--lx-num);font-weight:600;box-shadow:0 0 0 2px #fff}
+.tabs button .badge{background:var(--fix);color:#fff;font-family:var(--lx-num);font-weight:600;box-shadow:0 0 0 2px #14120E}
 
 /* しぼり込み */
 .chips .chip{border-width:1px;border-radius:14px;font-weight:700;letter-spacing:.04em}
 .chips .chip .n{font-family:var(--lx-num);font-weight:500}
 .chips.types .chip{border-radius:12px}
-.chips .chip.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent;box-shadow:var(--lx-btn-sh)}
-/* 2だん目（車の種類）は、墨のふちどりにして、黒い面をふやさない */
-.chips.types .chip.on{background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chips .chip.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:var(--lx-edge);box-shadow:var(--lx-btn-sh)}
+/* 2だん目（車の種類）は、金のふちどりにして、黒い面をふやさない */
+.chips.types .chip.on{background:var(--paper);color:var(--ink);border-color:var(--lx-edge);box-shadow:inset 0 0 0 1px var(--lx-edge)}
 .chip{border-width:1px}
 
 /* 車のカード */
@@ -905,14 +907,14 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .btn{border-radius:14px;font-weight:700;letter-spacing:.12em;font-size:17px}
 .btn.primary{background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh)}
 .btn.primary:active{filter:brightness(1.25)}
-.btn.ghost{border-width:1.5px;border-color:var(--ink);box-shadow:var(--lx-lift)}
+.btn.ghost{border-width:1.5px;border-color:var(--lx-edge);box-shadow:var(--lx-lift)}
 .btn.big{font-size:19px}
 .photo-btn{border-width:1px}
 .opt{border-width:1px;border-radius:16px;font-weight:700;letter-spacing:.06em;box-shadow:var(--lx-lift)}
-.opt.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.opt.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:var(--lx-edge)}
 .photo-box{border-width:1px;border-radius:16px}
 .mine{border:0;border-radius:16px;background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh);font-weight:700;letter-spacing:.08em}
-.seg label.chip:has(input:checked){background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.seg label.chip:has(input:checked){background:var(--lx-btn);color:var(--lx-btn-ink);border-color:var(--lx-edge)}
 .sheet-title,.welcome h2,.done h2,.mecheck h2{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
 .mecheck h2 b{font-weight:600}
 .done .ok{box-shadow:0 0 0 8px var(--free-bg)}
@@ -921,18 +923,18 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .li{border-bottom-width:1px;padding:14px 4px}
 .li .t{font-weight:700;letter-spacing:.03em}
 .errbar{border-radius:14px;font-weight:500}
-.toast{border-radius:999px;font-weight:500;letter-spacing:.06em;padding:13px 24px;box-shadow:0 14px 30px -10px rgba(17,18,20,.45)}
-.asheet{border-radius:26px 26px 0 0}
+.toast{border-radius:999px;font-weight:500;letter-spacing:.06em;padding:13px 24px;box-shadow:inset 0 0 0 1px rgba(214,178,94,.55),0 14px 30px -10px rgba(20,14,4,.5)}
+.asheet{border-radius:26px 26px 0 0;border-top:2px solid var(--lx-edge)}
 .asheet h3{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
 .a-board{border-width:1px;border-radius:16px}
 .a-ptabs button{border-width:1px;border-radius:12px}
-.a-ptabs button.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.a-ptabs button.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:var(--lx-edge)}
 .a-blk{border-radius:8px}
 .a-hd b,.a-cnt{font-family:var(--lx-num)}
 
 /* PC の画面 */
 .switch button{border-width:1px}
-.switch button.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:transparent}
+.switch button.on{background:var(--lx-btn);color:var(--lx-btn-ink);border-color:var(--lx-edge)}
 .pc .top h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
 .pc .top .today{font-family:var(--lx-num);letter-spacing:.06em}
 .panel{border-width:1px;border-radius:20px;box-shadow:var(--lx-lift)}
@@ -942,4 +944,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .count span{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
 .pctabs{border-bottom-width:1px}
 .pctabs button{font-weight:700;letter-spacing:.08em;border-bottom-width:2px;margin-bottom:-1px}
+.pctabs button.on{border-bottom-color:var(--lx-edge)}
+/* PC の上の帯：金の細い線でしめる */
+.pc .top{border-bottom:1px solid var(--lx-edge);padding-bottom:12px}
 .pc .btn.small{border-radius:999px;letter-spacing:.06em;box-shadow:none}

@@ -95,23 +95,24 @@ header .who{border:0;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .hope .btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 .pushbox{display:flex;flex-direction:column;gap:6px}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.5 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.6 が足した） ===== */
 :root{--head:#161616;--shop:#161616}
 
-/* ===== 白黒の上質な見た目（他社版キット：look lux 第3版。いつも明るい画面・白い見出しに墨の字） ===== */
-:root{color-scheme:light;--head:#17181B;--shop:#111214;--bg:#F4F5F7;--card:#FFFFFF;--fg:#111214;--sub:#474C54;--line:#E0E3E8;--chip:#EEF0F3;
+/* ===== 黒と金の上質な見た目（他社版キット：look lux 第4版。黒うるしの見出しに金の線・中身は明るいまま） ===== */
+:root{color-scheme:light;--head:#17150F;--shop:#16140F;--bg:#F6F3EC;--card:#FFFFFF;--fg:#16140F;--sub:#4C463A;--line:#E8E2D4;--chip:#F3EEE1;
   --free:#2F6B52;--use:#8F6A2E;--fix:#9B332C;--insp:#57507A;--ok-bg:#E6EFEA;--ok-t:#2A6049;
-  --shadow:0 1px 2px rgba(17,18,20,.04),0 10px 24px -18px rgba(17,18,20,.3);
-  --lx-btn:linear-gradient(180deg,#2B2D31 0%,#131416 100%);--lx-btn-ink:#FFFFFF;--lx-btn-sh:inset 0 1px 0 rgba(255,255,255,.16),0 10px 20px -12px rgba(17,18,20,.6);--lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
+  --shadow:0 1px 2px rgba(40,30,10,.05),0 10px 24px -18px rgba(40,30,10,.34);
+  --lx-btn:linear-gradient(180deg,#25211A 0%,#0F0E0B 100%);--lx-btn-ink:#E4C784;--lx-btn-sh:inset 0 0 0 1px rgba(214,178,94,.6),inset 0 1px 0 rgba(255,236,180,.22),0 10px 20px -12px rgba(30,22,6,.7);--lx-mincho:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif}
 body{letter-spacing:.02em}
-header{background:var(--card);color:var(--fg);border-bottom:1px solid var(--line);box-shadow:0 12px 20px -22px rgba(17,18,20,.45);padding:16px 18px 14px}
-header h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.12em;font-size:19px}
-header .who{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px #C9CED5;font-weight:700;padding:6px 13px;letter-spacing:.04em}
+header{background:radial-gradient(120% 95% at 100% 0%,rgba(214,178,94,.20) 0%,rgba(214,178,94,0) 58%),linear-gradient(180deg,#1E1B15 0%,#0D0C0A 100%);color:#F4EFE3;border-bottom:1.5px solid #C9A452;box-shadow:0 12px 20px -18px rgba(20,14,4,.55);padding:16px 18px 14px}
+header h1{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.12em;font-size:19px;color:#F4EFE3}
+header .who{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 0 0 0 1px rgba(214,178,94,.7);font-weight:700;padding:6px 13px;letter-spacing:.04em}
 .card{border-radius:18px}
 .band{padding:8px 14px;letter-spacing:.08em}
 .pic{border-radius:12px}
 .btn{border-radius:14px;min-height:54px;letter-spacing:.12em}
 .btn.main{background:var(--lx-btn);color:var(--lx-btn-ink);box-shadow:var(--lx-btn-sh)}
-.sheet{border-radius:26px 26px 0 0}
+.tab[aria-selected="true"]{border-bottom-color:#C9A452}
+.sheet{border-radius:26px 26px 0 0;border-top:2px solid #C9A452}
 .empty{border-radius:16px}
 input,select,textarea{border-radius:14px}
