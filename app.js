@@ -423,7 +423,7 @@ PAGES.home = {
   },
   update() {
     const td = S.day, t = C.todayD();
-    $("hMe").innerHTML = `<button class="mechip" data-act="meSheet">${av(S.me)}${esc(S.me)} さん</button>`;
+    $("hMe").innerHTML = `<button class="mechip" data-act="meSheet">${av(S.me)}<span class="nm">${esc(S.me)} さん</span></button>`;
     $("hGreet").textContent = BRAND.greeting;
     $("hDate").textContent = C.dLong(t);
     $("hErr").innerHTML = S.err ? `<div class="errbar">${esc(S.err)}</div>` : "";
@@ -866,6 +866,7 @@ async function act(a, d) {
       refreshPush();
       mountedKey = "";
       popTo(0);
+      [60, 350].forEach(t => setTimeout(() => window.scrollTo(0, 0), t));   // 名簿を下まで動かして選んでも、ホームをいちばん上から出す
       toast(`${d.name}さん、ようこそ`);
       break;
     }

@@ -411,7 +411,9 @@ svg{display:block}
 .pushnote{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border-radius:var(--r);background:var(--yel-bg);font-size:13.5px;line-height:1.55;color:var(--ink)}
 .pushnote .ic{width:20px;height:20px;flex:none;margin-top:1px}
 
-/* ===== GLOBAL WORKS 版の見た目（他社版キット 1.6 が足した） ===== */
+/* ===== GLOBAL WORKS 版の見た目（他社版キット 1.7 が足した） ===== */
+/* 長い名前でも、名前の札がはみ出さない・日付が2行にならない */
+.hero-bot>*{min-width:0}.hero .date{flex:none;white-space:nowrap}.mechip{max-width:100%}.mechip .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
 :root{--bg:#F3F3F1;--ink:#1B1B1B;--sub:#5E5E5E;--faint:#8E8E8E;--line:#E0E0DC;--line2:#EAEAE7;--chat-bg:#E6E6E3}
 
 .mechip{color:#1B1B1B}.mechip small{color:#5E5E5E}
@@ -615,7 +617,8 @@ body{letter-spacing:.02em}
 .confirm-name span{letter-spacing:.06em}
 
 /* ---------- 勤怠 ---------- */
-.who b{font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.who .t{min-width:0}
+.who b{font-weight:700;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .av{width:46px;height:46px;font-size:18px}
 .who select,.selbox select{border-radius:999px}
 .who select{box-shadow:var(--lift);padding:10px 14px;font-weight:700}
