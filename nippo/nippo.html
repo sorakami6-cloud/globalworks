@@ -322,7 +322,11 @@ h1.big{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.1em;line-hei
 .bar-top{background:rgba(255,255,255,.95);border-bottom:1.5px solid var(--lx-edge);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);gap:12px;padding:12px 16px}
 .bar-top .bk{background:var(--card);border:1px solid var(--line-s);border-radius:999px;color:var(--ink);font-size:14.5px;font-weight:700;letter-spacing:.04em;padding:8px 16px;min-height:42px}
 .bar-top .tt{font-family:var(--lx-mincho);font-weight:600;font-size:18px;letter-spacing:.1em}
-.bar-top select{border-radius:999px;padding:8px 12px}
+.bar-top select{border-radius:999px;padding:8px 8px 8px 12px;flex:none;font-size:14px}
+/* 上の帯：「戻る」は折り返さない。題が長いときは題のほうを2行にする（月をえらぶ所があるときは、題を少し小さく） */
+.bar-top .bk{flex:none;white-space:nowrap}
+.bar-top .tt{min-width:0;line-height:1.35}
+.bar-top:has(select) .tt{font-size:16px;letter-spacing:.04em}
 .step,.sec-lbl,.flbl,.lbl2{letter-spacing:.1em}
 /* 大きなボタン */
 .mbtn{border-radius:18px;font-weight:700;letter-spacing:.08em;font-size:23px;padding:24px 22px;box-shadow:var(--lx-lift)}
@@ -354,13 +358,22 @@ input[type=text],input[type=password],input[type=search]{background:var(--card);
 .figs2 .f .v,.paybox .n,.padv,.row .v,.prow .tt,.cfmtot .v,.hcard .tt,.srow .t,.vday .tot,.klist .kr .t{font-family:var(--lx-num);font-weight:500;letter-spacing:0}
 .figs2 .f .v span,.paybox .n span{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
 /* 下から出る画面 */
-.bd{background:rgba(14,12,8,.5)}
+/* 下から出る画面のうしろの幕（#bd だけ。.bd と書くと、管理画面のメンバーの名前の所まで暗くなる） */
+#bd{background:rgba(14,12,8,.5)}
 /* 影は、開いているときだけ（閉じているとき、画面の下に黒いにじみが出ないように） */
 .sheet{background:var(--card);border-top:2px solid var(--lx-edge);border-radius:26px 26px 0 0;box-shadow:none;padding:24px 22px 28px}
 .sheet.on{box-shadow:0 -20px 50px -20px rgba(20,14,4,.5)}
 .sheet h2,.done-h{font-family:var(--lx-mincho);font-weight:600;letter-spacing:.08em}
 .pad button{background:var(--paper)}
 .fixbar{background:rgba(246,243,236,.95);border-top:1px solid var(--line-w);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* ---------- 管理画面（事務所のPC）だけにある部品 ---------- */
+/* 「常設」のチェックの行：あとから出てくる注意の箱（.chk）と名前が同じで、赤い注意の箱に見えていたので、ふつうの行にもどす */
+label.chk{background:var(--card);border:1px solid var(--line-s);border-left:1px solid var(--line-s);border-radius:var(--rad);padding:12px 14px;margin-bottom:0}
+label.chk .box.on{border-color:var(--lx-edge)}
+.jo-hd label.chk{background:transparent;border:0;padding:0}
+/* えらんでいる切りかえ・入口のボタン：黒うるしに金の字（ほかの画面と同じ） */
+.segs button.on,#joTabs button.on,#regTabs button.on:not(.mag),#regOwners button.on,#lock button:not(.o){color:var(--lx-gold);box-shadow:inset 0 0 0 1px rgba(214,178,94,.6)}
+#lock button:not(.o) .s{color:rgba(255,255,255,.86)}
 </style>
 </head>
 <body>
