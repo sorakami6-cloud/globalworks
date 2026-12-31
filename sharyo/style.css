@@ -812,7 +812,7 @@ input[type="search"]::-webkit-search-decoration{-webkit-appearance:none}
 .panel.wide > .table tr.vrow > td:nth-child(7){min-width:7em}
 .panel.wide > .table .keyl{white-space:normal;overflow:visible}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.6 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.7 が足した） ===== */
 :root{--steel:#161616;--steel-t:#161616}
 
 /* ===== 黒と金の上質な見た目（他社版キット：look lux 第4版「黒うるしに、金の線」） =====
@@ -948,3 +948,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 /* PC の上の帯：金の細い線でしめる */
 .pc .top{border-bottom:1px solid var(--lx-edge);padding-bottom:12px}
 .pc .btn.small{border-radius:999px;letter-spacing:.06em;box-shadow:none}
+/* 予約の「続けて／飛び飛び」の切りかえ：角を丸く、金のふち、えらんだ方は黒うるしに金の字 */
+.rc-mode{border:1px solid var(--lx-edge);border-radius:14px}
+.rc-mode button{font-weight:700;letter-spacing:.06em}
+.rc-mode button+button{border-left:1px solid var(--lx-edge)}
+.rc-mode button.on{background:var(--lx-btn);color:var(--lx-btn-ink)}
+.rc-pick,.rc-cal{border-width:1px;border-radius:16px;box-shadow:var(--lx-lift)}
+.rc-box{border-radius:10px}
+.rc-clr{border-width:1px;border-radius:999px}

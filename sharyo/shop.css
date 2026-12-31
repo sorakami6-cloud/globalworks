@@ -95,7 +95,7 @@ header .who{border:0;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .hope .btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 .pushbox{display:flex;flex-direction:column;gap:6px}
 
-/* ===== GLOBAL WORKS の色（他社版キット 1.6 が足した） ===== */
+/* ===== GLOBAL WORKS の色（他社版キット 1.7 が足した） ===== */
 :root{--head:#161616;--shop:#161616}
 
 /* ===== 黒と金の上質な見た目（他社版キット：look lux 第4版。黒うるしの見出しに金の線・中身は明るいまま） ===== */
@@ -116,3 +116,8 @@ header .who{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 0 0 0 1
 .sheet{border-radius:26px 26px 0 0;border-top:2px solid #C9A452}
 .empty{border-radius:16px}
 input,select,textarea{border-radius:14px}
+/* 下のボタン：ほかの画面と同じ黒うるしの台（上のふちに金の線・今いる所は金の字） */
+nav{background:linear-gradient(180deg,#1C1913 0%,#0D0C0A 100%);border-top:1.5px solid #C9A452;box-shadow:0 -14px 26px -20px rgba(20,14,4,.6)}
+.tab{color:#C4BBA8;letter-spacing:.04em}
+.tab[aria-selected="true"]{color:#E4C784}
+.pushbtn{border:1.5px solid #C9A452;border-radius:14px;font-weight:700;letter-spacing:.06em}
